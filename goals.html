@@ -1,0 +1,714 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Goals | FinanceFlow</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="{{ url_for('static', filename='js/theme.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/profile.js') }}"></script>
+    <style>
+        :root {
+            --primary-navy: #0b0f19;
+            --sidebar-dark: #111827;
+            --card-bg: #1a1f2e;
+            --teal-accent: #0ea5e9; 
+            --orange-accent: #f97316;
+            --border-color: #2d3748;
+            --text-muted: #94a3b8;
+            --purple-glow: #7928ca;
+            --pink-accent: #ff0080;
+            --text-dark: #0f172a;
+            --main-bg: #1d2435;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+        body { display: flex; background-color: var(--primary-navy); height: 100vh; overflow: hidden; color: white; }
+
+        /* ---------- SIDEBAR ---------- */
+        .sidebar { width: 260px; background-color: var(--sidebar-dark); color: white; display: flex; flex-direction: column; padding: 25px 0; border-right: 1px solid rgba(255, 255, 255, 0.18); flex-shrink: 0; }
+        .logo-section { display: flex; align-items: center; padding: 0 25px 40px; gap: 12px; }
+        .logo-icon { width: 38px; height: 38px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 22px; color: var(--primary-navy); background: linear-gradient(135deg, #0ea5e9, #7928ca); }
+        .nav-links { display: flex; flex-direction: column; }
+        .nav-links a { display: flex; align-items: center; padding: 14px 25px; color: #94a3b8; text-decoration: none; font-size: 14px; font-weight: 500; transition: 0.3s; gap: 12px; border-left: 4px solid transparent; }
+        .nav-links a span { width: 22px; flex: 0 0 22px; text-align: center; }
+        .nav-links a:hover, .nav-links a.active { background: rgba(255,255,255,0.05); color: white; border-left: 4px solid var(--teal-accent); }
+
+        /* ---------- MAIN CONTENT ---------- */
+        .main-content { flex-grow: 1; overflow-y: auto; display: flex; flex-direction: column; background-color: var(--main-bg); }
+        
+        /* Updated Header to match Budget Page */
+        .header-container { background: linear-gradient(135deg, #111827, #0b0f19); padding: 40px; color: white; }
+        .header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 30px; }
+        .header h1 { font-size: 28px; color: white; font-weight: 800; margin: 0; }
+        .header-right { display: flex; gap: 15px; align-items: center; }
+        .user-avatar { width: 35px; height: 35px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.2); }
+
+        .summary-banner { background: rgba(255, 255, 255, 0.1); backdrop-filter: blur(10px); padding: 25px; border-radius: 15px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 25px; border: 1px solid rgba(255,255,255,0.2); }
+        .summary-item h4 { font-weight: 400; font-size: 13px; opacity: 0.9; margin: 0; }
+        .summary-item .value { font-size: 28px; font-weight: 700; margin-top: 8px; }
+
+        .main-content-body { padding: 40px; flex-grow: 1; }
+        .page-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; }
+
+        /* ---------- GOAL CARDS ---------- */
+        .featured-goal { 
+            background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+            border-radius: 20px; padding: 40px; margin-bottom: 30px;
+            display: flex; justify-content: space-between; align-items: center;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+        }
+        .featured-info h2 { font-size: 36px; margin-bottom: 20px; color: white; }
+        .stat-box span { font-size: 32px; font-weight: 700; color: white; }
+
+        .goals-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(340px, 100%), 1fr)); gap: 20px; align-items: stretch; }
+        .goal-card { background: var(--card-bg); border-radius: 16px; padding: 24px; border: 1px solid var(--border-color); position: relative; min-height: 380px; display: flex; flex-direction: column; overflow: visible; }
+        #featuredGoalContainer { display: none; }
+        .goal-card .card-top { display: flex !important; gap: 14px !important; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; }
+        .goal-card .card-top > div { min-width: 0; }
+        .goal-card .card-top > div:last-child { justify-content: flex-start !important; }
+        .goal-card h3 { line-height: 1.25; color: white; overflow-wrap: anywhere; }
+        .goal-card button { white-space: normal; line-height: 1.25; }
+        .goal-card-top { display: flex !important; align-items: flex-start; justify-content: space-between; gap: 14px; margin-bottom: 18px; flex-wrap: wrap; }
+        .goal-title-wrap { display: flex !important; align-items: center; gap: 12px; min-width: 0; flex: 1 1 240px; }
+        .goal-icon { min-width: 54px; height: 34px; padding: 0 10px; border-radius: 999px; background: rgba(255,255,255,0.07); display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; font-size: 11px; font-weight: 800; color: #e5e7eb; white-space: nowrap; }
+        .goal-title-line { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1 1 auto; flex-wrap: nowrap; }
+        .goal-title-line h3 { font-size: 18px; margin: 0; min-width: 0; max-width: 100%; overflow-wrap: anywhere; word-break: normal; hyphens: auto; flex: 1 1 auto; }
+        .goal-actions { display: flex !important; gap: 8px; align-items: stretch; flex-wrap: wrap; justify-content: flex-end !important; min-width: 0; flex: 1 1 240px; }
+        .goal-card .goal-actions { justify-content: flex-end !important; }
+        .goal-card .card-top > .goal-actions { justify-content: flex-end !important; }
+        .goal-actions .btn-blue { padding: 9px 12px; min-height: 38px; flex: 1 1 150px; }
+        .goal-remove-btn { min-height: 38px; padding: 8px 10px; background: transparent; border: 1px solid rgba(239,68,68,0.35); border-radius: 8px; color: #f87171; cursor: pointer; flex: 0 1 90px; }
+        .goal-progress-row { display: grid !important; grid-template-columns: minmax(0, 1fr) 88px; align-items: center; gap: 18px; margin-top: 2px; }
+        .goal-amounts { min-width: 0; display: grid; gap: 4px; }
+        .goal-amounts label { color: var(--text-muted); font-size: 13px; }
+        .goal-target-amount { font-size: 22px; font-weight: 800; color: #ffffff; overflow-wrap: anywhere; }
+        .goal-saved-amount { font-size: 18px; color: #ffffff; overflow-wrap: anywhere; }
+        .goal-intel { margin-top: 18px; display: grid; gap: 10px; }
+        .goal-note { background: rgba(14, 165, 233, 0.12); border: 1px solid rgba(14, 165, 233, 0.3); color: #dbeafe; padding: 12px 14px; border-radius: 12px; font-size: 13px; line-height: 1.45; overflow-wrap: anywhere; }
+        .goal-note.risk { background: rgba(239, 68, 68, 0.14); border-color: rgba(239, 68, 68, 0.38); color: #fecaca; }
+        .goal-due-date { display: inline-flex; align-items: center; width: fit-content; margin-top: 8px; padding: 6px 10px; border-radius: 999px; background: rgba(249, 115, 22, 0.14); border: 1px solid rgba(249, 115, 22, 0.34); color: #fed7aa; font-size: 12px; font-weight: 800; }
+        .goal-completed-badge { display: inline-flex; align-items: center; margin-top: 0; padding: 6px 10px; border-radius: 999px; background: rgba(34, 197, 94, 0.14); border: 1px solid rgba(34, 197, 94, 0.38); color: #bbf7d0; font-size: 12px; font-weight: 700; white-space: nowrap; }
+        .milestone-track { margin-top: 16px; display: flex; flex-wrap: wrap; gap: 8px; }
+        .milestone-badge { background: rgba(255,255,255,0.07); color: #cbd5e1; border: 1px solid rgba(255,255,255,0.12); }
+        .milestone-badge.unlocked { background: rgba(14,165,233,0.16); color: #dbeafe; border-color: rgba(14,165,233,0.36); transform: translateY(-1px); }
+        .badge-row { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 8px; }
+        body.light-mode .goal-card h3 { color: #111827 !important; }
+        body.light-mode .goal-icon { background: #eff6ff !important; color: #1e3a8a !important; }
+        body.light-mode .goal-amounts label { color: #64748b !important; }
+        body.light-mode .goal-target-amount,
+        body.light-mode .goal-saved-amount { color: #111827 !important; }
+        body.light-mode .goal-remove-btn { color: #b91c1c !important; border-color: #fecaca !important; }
+        body.light-mode .goal-note { background: #eff6ff !important; border-color: #bfdbfe !important; color: #1e3a8a !important; }
+        body.light-mode .goal-note.risk { background: #fff1f2 !important; border-color: #fecdd3 !important; color: #991b1b !important; }
+        body.light-mode .goal-due-date { background: #fff7ed !important; border-color: #fed7aa !important; color: #9a3412 !important; }
+        body.light-mode .milestone-badge { background: #f8fafc !important; color: #334155 !important; border-color: #e2e8f0 !important; }
+        body.light-mode .milestone-badge.unlocked { background: #dbeafe !important; color: #1e3a8a !important; border-color: #93c5fd !important; }
+        @media (max-width: 520px) {
+            .goals-grid { grid-template-columns: 1fr; }
+            .goal-card { padding: 18px; }
+            .goal-title-wrap, .goal-actions { flex-basis: 100%; }
+            .goal-actions { justify-content: stretch !important; }
+            .goal-card .card-top > .goal-actions { justify-content: stretch !important; }
+            .goal-progress-row { grid-template-columns: 1fr; }
+            .ring-container { justify-self: start; }
+        }
+        .toast-notice { position: fixed; top: 20px; right: 20px; max-width: 340px; padding: 14px 18px; border-radius: 12px; color: white; z-index: 4000; box-shadow: 0 12px 30px rgba(0,0,0,0.28); font-weight: 700; }
+        
+        .ring-container { position: relative; width: 80px; height: 80px; }
+        .ring-container svg { transform: rotate(-90deg); width: 80px; height: 80px; }
+        .ring-bg { fill: none; stroke: #2d3748; stroke-width: 6; }
+        .ring-bar { fill: none; stroke-width: 6; stroke-linecap: round; transition: stroke-dashoffset 1s ease; }
+        .ring-perc { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: 14px; font-weight: 700; color: white; }
+
+        .btn-blue { background: var(--teal-accent); color: white; border: none; padding: 12px 24px; border-radius: 8px; font-weight: 600; cursor: pointer; transition: 0.2s; }
+        .btn-blue:hover { opacity: 0.9; transform: scale(1.02); }
+
+        /* ---------- MODAL ---------- */
+        #goalModal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); backdrop-filter: blur(5px); justify-content: center; align-items: center; z-index: 2000; }
+        .modal-content { background: var(--card-bg); padding: 35px; border-radius: 20px; width: 400px; border: 1px solid var(--border-color); color: white; }
+        input { width: 100%; padding: 12px; margin: 10px 0; background: #0f172a; border: 1px solid var(--border-color); border-radius: 8px; color: white; outline: none; }
+
+        /* -------- CHATBOT (MATCH BUDGET STYLE) -------- */
+        .assistant-toggle { 
+            position: fixed; bottom: 30px; right: 30px; width: 60px; height: 60px; 
+            border-radius: 50%; background: linear-gradient(135deg, #0ea5e9, #7928ca); 
+            color: white; border: none; font-size: 28px; cursor: pointer; 
+            box-shadow: 0 8px 24px rgba(0,0,0,0.3); z-index: 1005; 
+            display: flex; align-items: center; justify-content: center; transition: transform 0.2s, box-shadow 0.2s; 
+        }
+        .assistant-toggle:hover { transform: scale(1.08); box-shadow: 0 12px 32px rgba(0,0,0,0.4); }
+
+        #assistantWidget { 
+            position: fixed; bottom: 100px; right: 30px; width: 380px; height: 520px; 
+            background: #1a1f2e; border-radius: 20px; border: 1px solid var(--border-color); 
+            box-shadow: 0 15px 50px rgba(0,0,0,0.5); display: flex; flex-direction: column; 
+            z-index: 1005; opacity: 0; visibility: hidden; transform: scale(0.95) translateY(20px); 
+            transition: all 0.3s ease; pointer-events: none; 
+        }
+        #assistantWidget.open { opacity: 1; visibility: visible; transform: scale(1) translateY(0); pointer-events: auto; }
+
+        .assistant-header { 
+            background: linear-gradient(135deg, #7928ca, #ec4899); 
+            padding: 18px; border-radius: 20px 20px 0 0; color: white; 
+            display: flex; align-items: center; justify-content: space-between; 
+        }
+        .assistant-header h3 { font-size: 16px; font-weight: 700; margin: 0; color: white; }
+        .assistant-close { background: none; border: none; color: white; font-size: 20px; cursor: pointer; }
+
+        #assistantChatMessages { flex: 1; overflow-y: auto; padding: 18px; background: #0f172a; display: flex; flex-direction: column; gap: 12px; }
+        .chat-bubble { padding: 12px 16px; border-radius: 14px; max-width: 85%; word-wrap: break-word; font-size: 14px; line-height: 1.4; }
+        .chat-bubble.assistant { background: #2d3748; color: white; align-self: flex-start; border: none; }
+        .chat-bubble.user { background: linear-gradient(135deg, #0ea5e9, #7928ca); color: white; align-self: flex-end; border: none; }
+
+        .assistant-input { padding: 14px; background: #1a1f2e; border-top: 1px solid var(--border-color); display: flex; gap: 10px; align-items: flex-end; }
+        #assistantInput { 
+            flex: 1; padding: 12px; background: #0f172a; border: 1px solid var(--border-color); 
+            color: white; border-radius: 10px; outline: none; font-size: 14px; resize: none; max-height: 80px; 
+        }
+        #assistantInput:focus { border-color: var(--teal-accent); }
+        .assistant-send { 
+            background: linear-gradient(135deg, #0ea5e9, #7928ca); color: white; 
+            border: none; padding: 10px 14px; border-radius: 8px; cursor: pointer; 
+            font-weight: 700; font-size: 16px; transition: 0.2s; 
+        }
+        .assistant-send:hover { transform: scale(1.05); }
+    </style>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/app_ui.css') }}">
+</head>
+<body>
+
+    <div class="sidebar">
+        <div class="logo-section">
+            <div class="logo-icon">≈</div>
+            <div style="font-size: 20px; font-weight: 700;">FinanceFlow</div>
+        </div>
+        <div class="nav-links">
+            <a href="{{ url_for('dashboard') }}" data-i18n="Dashboard"><span>📊</span> Dashboard</a>
+            <a href="{{ url_for('accounts') }}" data-i18n="Accounts"><span>💳</span> Accounts</a>
+            <a href="{{ url_for('savings') }}" data-i18n="Savings"><span>💰</span> Savings</a>
+            <a href="{{ url_for('goals') }}" class="active" data-i18n="Goals"><span>🎯</span> Goals</a>
+            <a href="{{ url_for('budget') }}" data-i18n="Budget"><span>📅</span> Budget</a>
+            <a href="{{ url_for('settings') }}" data-i18n="Settings"><span>⚙️</span> Settings</a>
+            <a href="{{ url_for('logout') }}" data-i18n="Logout" style="margin-top: 20px; opacity: 0.7;"><span>🚪</span> Logout</a>
+        </div>
+    </div>
+
+    <div class="main-content">
+        <div class="header-container">
+            <div class="header">
+                <div>
+                    <h1 id="welcomeMsg" data-i18n="Goals">Goals 🎯</h1>
+                    <p id="goalsMotive" style="color: #94a3b8; margin: 8px 0 0 0; font-size: 13px;">Turn your dreams into dates. Plan your future today ✨</p>
+                </div>
+                <div class="header-right">
+                    <button class="btn-blue" onclick="openModal()" data-i18n="New Goal">+ New Goal</button>
+                    <img src="" class="user-avatar" id="headerAvatar">
+                </div>
+            </div>
+            <div class="summary-banner">
+                <div class="summary-item">
+                    <h4 data-i18n="Total Goals">Total Goals</h4>
+                    <div class="value" id="totalGoalsCount">0</div>
+                </div>
+                <div class="summary-item">
+                    <h4 data-i18n="Completed">Completed</h4>
+                    <div class="value" id="completedGoalsCount">0</div>
+                </div>
+                <div class="summary-item">
+                    <h4 data-i18n="Average Progress">Average Progress</h4>
+                    <div class="value" id="avgProgressPerc">0%</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="main-content-body">
+            <div id="featuredGoalContainer"></div>
+            <div class="goals-grid" id="goalsGrid"></div>
+        </div>
+    </div>
+
+    <div id="goalModal">
+        <div class="modal-content">
+            <h3 data-i18n="Add New Goal">Add New Goal</h3>
+            <input type="text" id="goalTitle" placeholder="Goal Name (e.g. New Car Fund)" data-i18n="Goal Name">
+            <input type="number" id="goalTarget" placeholder="Target Amount (₹)" data-i18n="Target Amount">
+            <input type="number" id="goalCurrent" placeholder="Initial Savings (₹)" data-i18n="Initial Savings">
+            <input type="text" id="goalDate" placeholder="Target Date (Oct 26, 2026)" data-i18n="Target Date">
+            <button class="btn-blue" style="width: 100%;" onclick="saveGoal()" data-i18n="Save Goal">Save Goal</button>
+            <button onclick="closeModal()" style="width:100%; background:none; border:none; color:gray; margin-top:15px; cursor:pointer;" data-i18n="Cancel">Cancel</button>
+        </div>
+    </div>
+
+    <button class="assistant-toggle" onclick="toggleAssistantChat()" title="Open Assistant" aria-label="Chat Assistant">💬</button>
+    <div id="assistantWidget">
+        <div class="assistant-header">
+            <h3>FinanceFlow Assistant</h3>
+            <button class="assistant-close" onclick="toggleAssistantChat()" aria-label="Close chat">✕</button>
+        </div>
+        <div id="assistantChatMessages"></div>
+        <div class="assistant-input">
+            <textarea id="assistantInput" placeholder="Ask about balance, expenses, budgets..." rows="1"></textarea>
+            <button class="assistant-send" onclick="sendAssistantMessage()">➤</button>
+        </div>
+    </div>
+
+    <script>
+        const currentUser = "{{ username }}";
+        window.currentUserName = currentUser;
+        const userSlug = currentUser.toLowerCase().replace(/\s+/g, '_');
+        const storageKey = `financeflow_goals_${userSlug}`;
+        const savingsKey = `ff_savings_${userSlug}`;
+        const settingsKey = `financeflow_settings_${userSlug}`;
+        const dashboardGoalKey = `ff_goals_${userSlug}`;
+        const notificationKey = `ff_v3_notifs_${userSlug}`;
+        const seenAlertKey = `${notificationKey}_seen_alerts`;
+        
+        let goals = [];
+        let savingsEntries = [];
+        let transactions = [];
+
+        const goalsMotives = [
+            "Turn your dreams into dates. Plan your future today ✨",
+            "Big goals require small, consistent steps 👣",
+            "Your future self will thank you for today's planning 🚀",
+            "A goal without a plan is just a wish 📋",
+            "Master your money, master your life 💪"
+        ];
+        document.getElementById('goalsMotive').textContent = goalsMotives[Math.floor(Math.random() * goalsMotives.length)];
+
+        function openModal() { document.getElementById('goalModal').style.display = 'flex'; }
+        function closeModal() { document.getElementById('goalModal').style.display = 'none'; }
+
+        async function loadGoals() {
+            const data = await fetch('/api/dashboard_data').then(r => r.json());
+            goals = data.goals || [];
+            savingsEntries = data.savings || [];
+            transactions = data.transactions || [];
+            syncGoalCache();
+            renderGoals();
+            checkCompletedGoalAlerts();
+        }
+
+        async function saveGoal() {
+            const title = document.getElementById('goalTitle').value;
+            const target = document.getElementById('goalTarget').value;
+            const current = document.getElementById('goalCurrent').value || 0;
+            const date = document.getElementById('goalDate').value || "Oct 2026";
+
+            if (!title || !target) return showToast("Please fill Name and Target.", "error");
+            const response = await fetch('/api/goals', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ title, target: parseFloat(target), current: parseFloat(current), date })
+            });
+            if (!response.ok) return showToast("Could not save goal.", "error");
+            goals = await response.json();
+            syncGoalCache();
+            renderGoals();
+            checkCompletedGoalAlerts();
+            if (window.financeFlowUI?.refreshSidebarAttention) window.financeFlowUI.refreshSidebarAttention();
+            showToast("Goal saved successfully.", "success");
+            closeModal();
+            document.querySelectorAll('#goalModal input').forEach(i => i.value = '');
+        }
+
+        function syncGoalCache() {
+            localStorage.setItem(storageKey, JSON.stringify(goals));
+            localStorage.setItem(dashboardGoalKey, JSON.stringify(goals));
+            localStorage.setItem(savingsKey, JSON.stringify(savingsEntries));
+        }
+
+        function showGoalPopup(message) {
+            const alertDiv = document.createElement('div');
+            alertDiv.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                max-width: 360px;
+                background: #059669;
+                color: white;
+                padding: 16px 20px;
+                border-radius: 12px;
+                box-shadow: 0 10px 24px rgba(0,0,0,0.28);
+                z-index: 9999;
+                font-weight: 700;
+                line-height: 1.35;
+            `;
+            alertDiv.textContent = message;
+
+            const closeBtn = document.createElement('button');
+            closeBtn.type = 'button';
+            closeBtn.innerHTML = '&times;';
+            closeBtn.style.cssText = 'margin-left:12px; background:none; border:none; color:white; font-size:18px; cursor:pointer;';
+            closeBtn.onclick = () => alertDiv.remove();
+            alertDiv.appendChild(closeBtn);
+
+            document.body.appendChild(alertDiv);
+            setTimeout(() => alertDiv.remove(), 8000);
+        }
+
+        function addGoalNotification(message) {
+            let notifications = [];
+            try {
+                notifications = JSON.parse(localStorage.getItem(notificationKey)) || [];
+            } catch (e) {
+                notifications = [];
+            }
+            notifications.unshift(message);
+            if (notifications.length > 5) notifications = notifications.slice(0, 5);
+            localStorage.setItem(notificationKey, JSON.stringify(notifications));
+        }
+
+        function rememberGoalAlert(alertKey, message) {
+            let seen = [];
+            try {
+                seen = JSON.parse(localStorage.getItem(seenAlertKey)) || [];
+            } catch (e) {
+                seen = [];
+            }
+            if (seen.includes(alertKey)) return;
+            seen.unshift(alertKey);
+            if (seen.length > 50) seen = seen.slice(0, 50);
+            localStorage.setItem(seenAlertKey, JSON.stringify(seen));
+            addGoalNotification(message);
+            showGoalPopup(message);
+        }
+
+        function getGoalBalance(goal) {
+            const linkedSavings = savingsEntries
+                .filter(s => (s.description || '').toLowerCase() === (goal.title || '').toLowerCase())
+                .reduce((sum, s) => sum + (parseFloat(s.amount) || 0), 0);
+            return linkedSavings || parseFloat(goal.current) || 0;
+        }
+
+        function parseGoalDate(value) {
+            if (!value) return null;
+            const parsed = new Date(value);
+            return Number.isNaN(parsed.getTime()) ? null : parsed;
+        }
+
+        function formatGoalDueDate(value) {
+            if (!value) return 'No due date set';
+            const parsed = parseGoalDate(value);
+            if (!parsed) return value;
+            return parsed.toLocaleDateString(undefined, {
+                year: 'numeric',
+                month: 'short',
+                day: 'numeric'
+            });
+        }
+
+        function getMonthlySavingsRate() {
+            const now = new Date();
+            const monthKey = `${now.getFullYear()}-${now.getMonth()}`;
+            const monthTransactions = transactions.filter(t => {
+                const parsed = new Date(t.date || t.timestamp);
+                return !Number.isNaN(parsed.getTime()) && `${parsed.getFullYear()}-${parsed.getMonth()}` === monthKey;
+            });
+            const income = monthTransactions.filter(t => t.type === 'income').reduce((sum, t) => sum + (parseFloat(t.amount) || 0), 0);
+            const expense = monthTransactions.filter(t => t.type === 'expense').reduce((sum, t) => sum + (parseFloat(t.amount) || 0), 0);
+            return Math.max(income - expense, 0);
+        }
+
+        function getGoalIntelligence(goal, balance) {
+            const target = parseFloat(goal.target) || 0;
+            const remaining = Math.max(target - balance, 0);
+            const deadline = parseGoalDate(goal.date);
+            const today = new Date();
+            const daysLeft = deadline ? Math.max(Math.ceil((deadline - today) / 86400000), 0) : 0;
+            const dailyNeeded = deadline && remaining > 0 ? Math.ceil(remaining / Math.max(daysLeft, 1)) : 0;
+            const monthlySavingsRate = getMonthlySavingsRate();
+            const projectedByDeadline = deadline ? balance + ((monthlySavingsRate / 30) * daysLeft) : balance;
+            const willReach = remaining === 0 || (deadline && projectedByDeadline >= target);
+            return {
+                dailyText: deadline ? `You need to save ₹${dailyNeeded.toLocaleString()}/day to reach this goal${daysLeft ? ` in ${daysLeft} days` : ' today'}.` : 'Add a target date to calculate daily savings needed.',
+                predictionText: willReach ? 'Prediction: on track to reach this goal.' : 'Prediction: at your current savings rate, this goal may miss the deadline.',
+                risk: !willReach
+            };
+        }
+
+        function showToast(message, type = 'success') {
+            const toast = document.createElement('div');
+            toast.className = 'toast-notice';
+            toast.style.background = type === 'error' ? '#ef4444' : '#059669';
+            toast.textContent = message;
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 3200);
+        }
+
+        function escapeHtml(value) {
+            return String(value ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function checkCompletedGoalAlerts() {
+            goals.forEach(goal => {
+                const target = parseFloat(goal.target) || 0;
+                if (target && getGoalBalance(goal) >= target) {
+                    rememberGoalAlert(
+                        `goal-${goal.id}-completed`,
+                        `Goal ID ${goal.id} completed: ${goal.title} reached ₹${target.toLocaleString()}.`
+                    );
+                }
+            });
+        }
+
+        function renderGoals() {
+            const grid = document.getElementById('goalsGrid');
+            const featured = document.getElementById('featuredGoalContainer');
+            grid.innerHTML = '';
+            featured.innerHTML = '';
+
+            let totalPerc = 0;
+            let completed = 0;
+
+            goals.forEach((goal, index) => {
+                const balance = getGoalBalance(goal);
+                const perc = Math.min(Math.round((balance / goal.target) * 100), 100);
+                const offset = 251 - (251 * perc) / 100;
+                const intel = getGoalIntelligence(goal, balance);
+                const completedText = perc === 100 ? `<div class="goal-completed-badge">Goal ID ${goal.id} completed</div>` : '';
+                const milestoneHTML = `
+                    <div class="milestone-track">
+                        <span class="milestone-badge ${perc >= 25 ? 'unlocked' : ''}">25% Fire</span>
+                        <span class="milestone-badge ${perc >= 50 ? 'unlocked' : ''}">50% Rocket</span>
+                        <span class="milestone-badge ${perc >= 100 ? 'unlocked' : ''}">100% Celebration</span>
+                    </div>
+                    <div class="badge-row">
+                        <span class="milestone-badge ${balance > 0 ? 'unlocked' : ''}">Saver</span>
+                        <span class="milestone-badge ${perc >= 75 ? 'unlocked' : ''}">Budget Master</span>
+                    </div>`;
+                
+                totalPerc += perc;
+                if(perc === 100) completed++;
+
+                const cardHTML = `
+                    <div class="goal-card">
+                        <div class="card-top" style="display:flex; justify-content:space-between; margin-bottom:20px;">
+                            <div style="display:flex; align-items:center; gap:12px;">
+                                <div style="width:40px; height:40px; border-radius:8px; background:rgba(255,255,255,0.05); display:flex; align-items:center; justify-content:center;">🎯</div>
+                                <div>
+                                    <h3 style="font-size:18px;">${goal.title}</h3>
+                                    ${completedText}
+                                </div>
+                            </div>
+                            <div style="display:flex; gap:8px; align-items:center;">
+                                <button class="btn-blue" onclick="addContribution(${goal.id})" style="padding:9px 12px;">Add Contribution</button>
+                                <button onclick="deleteGoal(${index})" style="background:none; border:none; color:#ef4444; cursor:pointer;">Remove</button>
+                            </div>
+                        </div>
+                        <div style="display:flex; justify-content:space-between; align-items:center;">
+                            <div>
+                                <label style="color:var(--text-muted); font-size:13px;">Target</label>
+                                <div style="font-size:22px; font-weight:700;">₹${parseFloat(goal.target).toLocaleString()}</div>
+                                <label style="color:var(--text-muted); font-size:13px;">Saved</label>
+                                <div style="font-size:18px;">₹${parseFloat(balance).toLocaleString()}</div>
+                            </div>
+                            <div class="ring-container">
+                                <svg><circle class="ring-bg" cx="40" cy="40" r="35"></circle>
+                                <circle class="ring-bar" cx="40" cy="40" r="35" style="stroke: ${perc > 50 ? 'var(--orange-accent)' : 'var(--teal-accent)'}; stroke-dasharray: 251; stroke-dashoffset: ${offset};"></circle></svg>
+                                <div class="ring-perc">${perc}%</div>
+                            </div>
+                        </div>
+                        <div class="goal-intel">
+                            <div class="goal-note">${intel.dailyText}</div>
+                            <div class="goal-note ${intel.risk ? 'risk' : ''}">${intel.predictionText}</div>
+                        </div>
+                        ${milestoneHTML}
+                    </div>`;
+
+                if (index === 0) {
+    featured.innerHTML = `
+        <div class="featured-goal">
+            <div class="featured-info">
+                <h2>${goal.title}</h2>
+                ${completedText}
+
+                <div style="display:flex; gap:40px; margin-bottom:25px;">
+                    <div class="stat-box">
+                        <label style="color:var(--text-muted); font-size:14px; display:block;">Goal</label>
+                        <span>₹${parseFloat(goal.target).toLocaleString()}</span>
+                    </div>
+
+                    <div class="stat-box">
+                        <label style="color:var(--text-muted); font-size:14px; display:block;">Saved</label>
+                        <span>₹${parseFloat(balance).toLocaleString()}</span>
+                    </div>
+                </div>
+
+                <!-- ACTION BUTTONS -->
+                <div style="display:flex; gap:10px;">
+                    <button class="btn-blue" onclick="addContribution(${goal.id})">
+                        Add Contribution
+                    </button>
+
+                    <!-- ✅ DELETE BUTTON ADDED -->
+                    <button class="btn-red" onclick="deleteGoal(${index})" style="background:none; border:none; color:#ef4444; cursor:pointer;">
+                        remove
+                    </button>
+                </div>
+                <div class="goal-intel">
+                    <div class="goal-note">${intel.dailyText}</div>
+                    <div class="goal-note ${intel.risk ? 'risk' : ''}">${intel.predictionText}</div>
+                </div>
+                ${milestoneHTML}
+            </div>
+
+            <div class="ring-container" style="width:180px; height:180px;">
+                <svg style="width:180px; height:180px;">
+                    <circle class="ring-bg" cx="90" cy="90" r="80" style="stroke-width:12;"></circle>
+                    <circle class="ring-bar" cx="90" cy="90" r="80"
+                        style="stroke-width:12; stroke: var(--orange-accent);
+                        stroke-dasharray: 502;
+                        stroke-dashoffset: ${502 - (502 * perc) / 100};">
+                    </circle>
+                </svg>
+                <div class="ring-perc" style="font-size:36px;">${perc}%</div>
+            </div>
+        </div>`;
+}
+                 else {
+                    grid.innerHTML += cardHTML;
+                }
+            });
+
+            document.getElementById('totalGoalsCount').textContent = goals.length;
+            document.getElementById('completedGoalsCount').textContent = completed;
+            document.getElementById('avgProgressPerc').textContent = goals.length ? Math.round(totalPerc / goals.length) + '%' : '0%';
+        }
+
+        function renderGoals() {
+            const grid = document.getElementById('goalsGrid');
+            const featured = document.getElementById('featuredGoalContainer');
+            grid.innerHTML = '';
+            featured.innerHTML = '';
+
+            let totalPerc = 0;
+            let completed = 0;
+
+            goals.forEach((goal, index) => {
+                const target = parseFloat(goal.target) || 0;
+                const balance = getGoalBalance(goal);
+                const perc = target ? Math.min(Math.round((balance / target) * 100), 100) : 0;
+                const offset = 251 - (251 * perc) / 100;
+                const intel = getGoalIntelligence(goal, balance);
+                const goalTitle = escapeHtml(goal.title || 'Untitled Goal');
+                const dueDateText = escapeHtml(formatGoalDueDate(goal.date));
+                const completedText = perc === 100 ? `<span class="goal-completed-badge">Goal ID ${goal.id} completed</span>` : '';
+                const milestoneHTML = `
+                    <div class="milestone-track">
+                        <span class="milestone-badge ${perc >= 25 ? 'unlocked' : ''}">25%</span>
+                        <span class="milestone-badge ${perc >= 50 ? 'unlocked' : ''}">50%</span>
+                        <span class="milestone-badge ${perc >= 100 ? 'unlocked' : ''}">100%</span>
+                    </div>
+                    <div class="badge-row">
+                        <span class="milestone-badge ${balance > 0 ? 'unlocked' : ''}">Saver</span>
+                        <span class="milestone-badge ${perc >= 75 ? 'unlocked' : ''}">Budget Master</span>
+                    </div>`;
+
+                totalPerc += perc;
+                if (perc === 100) completed++;
+
+                grid.innerHTML += `
+                    <div class="goal-card">
+                        <div class="card-top goal-card-top">
+                            <div class="goal-title-wrap">
+                                <div class="goal-icon">Goal</div>
+                                <div class="goal-title-line">
+                                    <h3>${goalTitle}</h3>
+                                    ${completedText}
+                                </div>
+                            </div>
+                            <div class="goal-actions">
+                                <button class="btn-blue" onclick="addContribution(${goal.id})">Add Contribution</button>
+                                <button class="goal-remove-btn" onclick="deleteGoal(${index})">Remove</button>
+                            </div>
+                        </div>
+                        <div class="goal-due-date">Due date: ${dueDateText}</div>
+                        <div class="goal-progress-row">
+                            <div class="goal-amounts">
+                                <label>Target</label>
+                                <div class="goal-target-amount">Rs ${target.toLocaleString()}</div>
+                                <label>Saved</label>
+                                <div class="goal-saved-amount">Rs ${parseFloat(balance).toLocaleString()}</div>
+                            </div>
+                            <div class="ring-container">
+                                <svg><circle class="ring-bg" cx="40" cy="40" r="35"></circle>
+                                <circle class="ring-bar" cx="40" cy="40" r="35" style="stroke: ${perc > 50 ? 'var(--orange-accent)' : 'var(--teal-accent)'}; stroke-dasharray: 251; stroke-dashoffset: ${offset};"></circle></svg>
+                                <div class="ring-perc">${perc}%</div>
+                            </div>
+                        </div>
+                        <div class="goal-intel">
+                            <div class="goal-note">${intel.dailyText}</div>
+                            <div class="goal-note ${intel.risk ? 'risk' : ''}">${intel.predictionText}</div>
+                        </div>
+                        ${milestoneHTML}
+                    </div>`;
+            });
+
+            document.getElementById('totalGoalsCount').textContent = goals.length;
+            document.getElementById('completedGoalsCount').textContent = completed;
+            document.getElementById('avgProgressPerc').textContent = goals.length ? Math.round(totalPerc / goals.length) + '%' : '0%';
+        }
+
+        async function deleteGoal(index) {
+            if(confirm("Remove this goal?")) {
+                const goal = goals[index];
+                await fetch(`/api/goals/${goal.id}`, { method: 'DELETE' });
+                goals = await fetch('/api/goals').then(r => r.json());
+                renderGoals();
+                if (window.financeFlowUI?.refreshSidebarAttention) window.financeFlowUI.refreshSidebarAttention();
+            }
+        }
+
+        async function addContribution(goalId) {
+            const raw = prompt("Enter contribution amount");
+            if (raw === null) return;
+            const amount = parseFloat(raw);
+            if (!amount || amount <= 0) {
+                showToast("Please enter a valid contribution amount.", "error");
+                return;
+            }
+            const response = await fetch(`/api/goals/${goalId}/contribute`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ amount })
+            });
+            if (!response.ok) {
+                showToast("Could not add contribution.", "error");
+                return;
+            }
+            goals = await fetch('/api/goals').then(r => r.json());
+            savingsEntries = await fetch('/api/dashboard_data').then(r => r.json()).then(data => data.savings || savingsEntries).catch(() => savingsEntries);
+            syncGoalCache();
+            renderGoals();
+            checkCompletedGoalAlerts();
+            if (window.financeFlowUI?.refreshSidebarAttention) window.financeFlowUI.refreshSidebarAttention();
+            showToast("Contribution added.", "success");
+        }
+
+        function sync() {
+            const data = JSON.parse(localStorage.getItem(settingsKey));
+            if(data && data.fullName) {
+                document.getElementById('welcomeMsg').innerText = "Goals 🎯";
+            }
+            if (window.financeFlowProfile) {
+                window.financeFlowProfile.applyAvatarToImage(document.getElementById('headerAvatar'), currentUser);
+            }
+        }
+
+        window.onload = () => { loadGoals(); sync(); applyGlobalSettings(); applyI18n(userSlug); };
+
+       
+    </script>
+    <script src="{{ url_for('static', filename='js/assistant.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/app_ui.js') }}"></script>
+</body>
+</html>

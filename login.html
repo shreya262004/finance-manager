@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | FinanceFlow</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --ink: #0b1020;
+            --muted: #667085;
+            --blue: #0f5ca8;
+            --blue-deep: #0c4380;
+            --cyan: #14b8d4;
+            --purple: #7928ca;
+            --line: rgba(15, 23, 42, 0.12);
+            --glass: rgba(255, 255, 255, 0.82);
+            --shadow: 0 28px 80px rgba(9, 30, 66, 0.26);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', sans-serif; }
+
+        body {
+            min-height: 100vh;
+            color: var(--ink);
+            background:
+                linear-gradient(120deg, rgba(14,165,233,0.24), rgba(121,40,202,0.18), rgba(34,197,94,0.16)),
+                url('https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&q=80&w=2200') center/cover fixed;
+            background-size: 220% 220%, cover;
+            animation: authGradient 12s ease infinite;
+            overflow-x: hidden;
+        }
+
+        .auth-shell {
+            min-height: 100vh;
+            display: grid;
+            place-items: center;
+            padding: 34px;
+            position: relative;
+        }
+
+        .auth-shell::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            background: linear-gradient(115deg, rgba(240,249,255,0.86), rgba(255,255,255,0.42) 46%, rgba(255,247,237,0.52));
+            backdrop-filter: blur(1px);
+            pointer-events: none;
+        }
+
+        .workspace {
+            width: min(980px, 100%);
+            position: relative;
+            z-index: 1;
+            display: block;
+        }
+
+        .desktop-frame {
+            min-height: 610px;
+            border: 1px solid rgba(255, 255, 255, 0.68);
+            border-radius: 18px;
+            background: linear-gradient(145deg, rgba(238,250,255,0.95), rgba(255,255,255,0.9));
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            position: relative;
+        }
+
+        .screen-content {
+            min-height: 610px;
+            display: grid;
+            grid-template-columns: 1fr 360px;
+            gap: 38px;
+            align-items: center;
+            padding: 56px 64px;
+        }
+
+        .brand-block { max-width: 430px; }
+        .brand-row { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
+        .logo-icon {
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 22px;
+            color: #0a2f28;
+            background: linear-gradient(135deg, #64ffda, #7928ca);
+        }
+        .brand-name { font-size: 18px; line-height: 1; font-weight: 800; letter-spacing: 0; }
+        .brand-block h1 { font-size: clamp(26px, 4vw, 38px); line-height: 1.1; margin: 20px 0 12px; }
+        .brand-block p { color: #334155; font-size: 16px; line-height: 1.7; }
+        .mini-stats { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 24px; }
+        .mini-stats span {
+            border: 1px solid rgba(15,92,168,0.16);
+            background: rgba(255,255,255,0.72);
+            border-radius: 999px;
+            padding: 9px 13px;
+            font-size: 12px;
+            font-weight: 700;
+            color: #164e63;
+        }
+
+        .auth-card {
+            width: 100%;
+            background: var(--glass);
+            border: 1px solid rgba(255,255,255,0.82);
+            border-radius: 10px;
+            box-shadow: 0 24px 50px rgba(15, 23, 42, 0.16);
+            padding: 30px;
+            backdrop-filter: blur(18px);
+        }
+
+        .auth-card h2 { text-align: center; font-size: 25px; margin-bottom: 8px; }
+        .subtitle { text-align: center; color: var(--muted); font-size: 14px; margin-bottom: 24px; }
+        .flash {
+            background: rgba(239,68,68,0.11);
+            color: #b42318;
+            border: 1px solid rgba(239,68,68,0.28);
+            border-radius: 8px;
+            padding: 11px 12px;
+            font-size: 13px;
+            margin-bottom: 16px;
+        }
+        .form-group { margin-bottom: 16px; }
+        label { display: block; font-size: 12px; font-weight: 700; color: #263244; margin-bottom: 7px; }
+        .input-wrap {
+            height: 44px;
+            border: 1px solid rgba(15,92,168,0.34);
+            background: rgba(255,255,255,0.78);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            padding: 0 12px;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+        .input-wrap:focus-within { border-color: var(--blue); box-shadow: 0 0 0 4px rgba(15,92,168,0.12); }
+        .input-wrap i { color: #64748b; margin-right: 10px; width: 16px; text-align: center; }
+        input {
+            width: 100%;
+            border: 0;
+            outline: 0;
+            background: transparent;
+            color: var(--ink);
+            font-size: 14px;
+        }
+        input::placeholder { color: #94a3b8; }
+        .forgot-row { text-align: right; margin: -6px 0 14px; }
+        .auth-options { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: -4px 0 16px; font-size: 12px; }
+        .remember-toggle { display: inline-flex; align-items: center; gap: 8px; color: #334155; font-weight: 700; cursor: pointer; }
+        .remember-toggle input { width: 34px; height: 18px; appearance: none; border-radius: 999px; background: #cbd5e1; position: relative; cursor: pointer; }
+        .remember-toggle input::after { content: ""; position: absolute; width: 14px; height: 14px; top: 2px; left: 2px; border-radius: 50%; background: white; transition: transform 0.2s ease; }
+        .remember-toggle input:checked { background: var(--blue); }
+        .remember-toggle input:checked::after { transform: translateX(16px); }
+        .forgot-row a, .footer-links a { color: var(--blue-deep); text-decoration: none; font-weight: 700; }
+        .forgot-row a { font-size: 12px; }
+        .submit-btn {
+            width: 100%;
+            height: 46px;
+            border: 0;
+            border-radius: 8px;
+            color: white;
+            background: linear-gradient(135deg, var(--blue), var(--blue-deep));
+            font-weight: 800;
+            cursor: pointer;
+            box-shadow: 0 12px 24px rgba(15,92,168,0.24);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .submit-btn:hover { transform: translateY(-1px); box-shadow: 0 16px 28px rgba(15,92,168,0.28); }
+        .google-btn { width: 100%; height: 44px; margin-top: 12px; border: 1px solid rgba(15,23,42,0.12); border-radius: 8px; background: white; color: #1f2937; font-weight: 800; cursor: pointer; }
+        .google-btn i { color: #ea4335; margin-right: 8px; }
+        .footer-links { text-align: center; color: var(--muted); font-size: 13px; margin-top: 18px; }
+        @keyframes authGradient { 0%, 100% { background-position: 0% 50%, center; } 50% { background-position: 100% 50%, center; } }
+
+        @media (max-width: 980px) {
+            .screen-content { grid-template-columns: 1fr; padding: 42px 24px; }
+            .brand-block { text-align: center; margin: 0 auto; }
+            .brand-row { justify-content: center; }
+            .auth-card { max-width: 420px; margin: 0 auto; }
+        }
+        @media (max-width: 620px) {
+            .auth-shell { padding: 14px; }
+            .desktop-frame { border: 0; border-radius: 16px; min-height: auto; }
+            .browser-bar { display: none; }
+            .screen-content { min-height: 100vh; padding: 28px 18px; }
+            .brand-name { font-size: 18px; }
+            .brand-block h1 { font-size: 25px; }
+            .mini-stats { justify-content: center; }
+            .auth-card { padding: 24px 18px; }
+        }
+    </style>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/app_ui.css') }}">
+</head>
+<body>
+    <main class="auth-shell">
+        <section class="workspace">
+            <div class="desktop-frame">
+                <div class="screen-content">
+                    <div class="brand-block">
+                        <div class="brand-row">
+                            <div class="logo-icon">&asymp;</div>
+                            <div class="brand-name">FinanceFlow</div>
+                        </div>
+                        <h1>Navigate your wealth seamlessly.</h1>
+                        <p>Monitor spending, track progress, and build better financial habits from one clean dashboard.</p>
+                        <div class="mini-stats">
+                            <span><i class="fas fa-chart-line"></i> Investments</span>
+                            <span><i class="fas fa-wallet"></i> Expenses</span>
+                            <span><i class="fas fa-bullseye"></i> Goals</span>
+                        </div>
+                    </div>
+
+                    <div class="auth-card">
+                        <h2>Sign In</h2>
+                        <p class="subtitle">Access your FinanceFlow dashboard.</p>
+                        <div class="auth-app-strip">
+                            <span class="cartoon-coin" aria-hidden="true"></span>
+                            <div><strong>Your finance workspace</strong><span>Track accounts, budgets, goals, and reports from one focused app view.</span></div>
+                        </div>
+
+                        {% with messages = get_flashed_messages() %}
+                            {% for msg in messages %}
+                                <div class="flash"><i class="fas fa-triangle-exclamation"></i> {{ msg }}</div>
+                            {% endfor %}
+                        {% endwith %}
+
+                        <form method="POST">
+                            <div class="form-group">
+                                <label>Username/Email</label>
+                                <div class="input-wrap">
+                                    <i class="fas fa-user"></i>
+                                    <input type="email" name="email" placeholder="Username/Email" required autocomplete="email">
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label>Password</label>
+                                <div class="input-wrap">
+                                    <i class="fas fa-lock"></i>
+                                    <input type="password" name="password" placeholder="Password" required autocomplete="current-password">
+                                </div>
+                            </div>
+                            <div class="auth-options">
+                                <label class="remember-toggle"><input type="checkbox" name="remember"> Remember me</label>
+                                <a href="{{ url_for('forgot') }}">Forgot Password?</a>
+                            </div>
+                            <button type="submit" class="submit-btn">Sign In</button>
+                            <button type="submit" class="google-btn" formaction="{{ url_for('google_auth_demo') }}" formmethod="POST" formnovalidate><i class="fab fa-google"></i> Continue with Google</button>
+                        </form>
+
+                        <div class="footer-links">New to FinanceFlow? <a href="/register">Create Account</a></div>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+    </main>
+    <script src="{{ url_for('static', filename='js/app_ui.js') }}"></script>
+</body>
+</html>

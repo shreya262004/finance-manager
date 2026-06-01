@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Settings | FinanceFlow</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="{{ url_for('static', filename='js/theme.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/profile.js') }}"></script>
+    <style>
+        :root {
+            --primary-navy: #0b0f19;
+            --sidebar-bg: #111827;
+            --main-bg: #1d2435;    
+            --teal-accent: #0ea5e9;
+            --border-color: #2d3748;
+            --danger-red: #ef4444;
+            --card-bg: #1a1f2e;    
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+        body { display: flex; background-color: var(--main-bg); height: 100vh; overflow: hidden; color: white; }
+
+        /* ---------- SIDEBAR ---------- */
+        .sidebar { width: 260px; background-color: var(--sidebar-bg); color: white; display: flex; flex-direction: column; padding: 25px 0; border-right: 1px solid rgba(255, 255, 255, 0.18); flex-shrink: 0; }
+        .logo-section { display: flex; align-items: center; padding: 0 25px 40px; gap: 12px; font-weight: 800; font-size: 20px; }
+        .logo-icon { width: 38px; height: 38px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 22px; color: #0b0f19; background: linear-gradient(135deg, #0ea5e9, #7928ca); }
+        .nav-links { display: flex; flex-direction: column; }
+        .nav-links a { display: flex; align-items: center; padding: 14px 25px; color: #94a3b8; text-decoration: none; font-size: 14px; font-weight: 500; transition: 0.3s; gap: 12px; border-left: 4px solid transparent; }
+        .nav-links a span { width: 22px; flex: 0 0 22px; text-align: center; }
+        .nav-links a:hover, .nav-links a.active { background: rgba(255, 255, 255, 0.05); color: white; border-left: 4px solid var(--teal-accent); }
+
+        /* ---------- MAIN CONTENT ---------- */
+        .main-content { flex-grow: 1; overflow-y: auto; display: flex; flex-direction: column; }
+        .header-container { background: linear-gradient(135deg, #111827, #0b0f19); padding: 40px; color: white; border-bottom: 1px solid var(--border-color); }
+        .header { display: flex; justify-content: space-between; align-items: flex-start; }
+        .header h1 { font-size: 28px; font-weight: 800; margin: 0; }
+        .user-header-avatar { width: 35px; height: 35px; border-radius: 50%; border: 2px solid #334155; }
+
+        /* ---------- SETTINGS FORM ---------- */
+        .content-body { padding: 40px; display: flex; justify-content: center; }
+        .settings-card { background: var(--card-bg); width: 100%; max-width: 900px; border-radius: 16px; border: 1px solid var(--border-color); padding: 30px; box-shadow: 0 10px 25px rgba(0,0,0,0.3); }
+        .section-title { font-size: 16px; font-weight: 700; color: white; margin-bottom: 20px; border-bottom: 1px solid var(--border-color); padding-bottom: 10px; }
+
+        .profile-flex { display: grid; grid-template-columns: 220px minmax(0, 1fr); align-items: center; gap: 34px; margin-bottom: 30px; }
+        .profile-img { width: 150px; height: 150px; border-radius: 50%; object-fit: cover; border: 4px solid #334155; }
+        .avatar-panel { display: flex; flex-direction: column; align-items: center; gap: 14px; min-width: 180px; }
+        .avatar-actions { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+        .btn-secondary { background: #334155; color: white; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
+        .hidden-file-input { display: none; }
+        
+        .input-group { flex-grow: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        .field { display: flex; flex-direction: column; gap: 5px; }
+        label { font-size: 13px; font-weight: 600; color: #94a3b8; }
+        input { padding: 12px; border: 1px solid var(--border-color); border-radius: 10px; font-size: 14px; background: #0f172a; color: white; outline: none; }
+        input:focus { border-color: var(--teal-accent); }
+
+        .info-row { display: flex; justify-content: space-between; align-items: center; padding: 15px 0; border-bottom: 1px solid rgba(255,255,255,0.05); }
+        .info-link { color: var(--teal-accent); text-decoration: none; cursor: pointer; font-size: 14px; font-weight: 500; }
+        .info-link:hover { text-decoration: underline; }
+
+        .btn { padding: 10px 20px; border-radius: 10px; font-weight: 600; cursor: pointer; border: none; transition: 0.3s; }
+        .btn-update { background: var(--teal-accent); color: white; }
+        .btn-manage { background: #334155; color: white; }
+        
+        .danger-zone { margin-top: 40px; padding: 20px; border: 1px dashed #ef4444; border-radius: 12px; background-color: rgba(239, 68, 68, 0.05); }
+        .btn-delete { background: #ef4444; color: white; }
+        .toggle-row { display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: 16px 0; border-bottom: 1px solid rgba(255,255,255,0.05); }
+        .toggle-copy small { display: block; color: #94a3b8; margin-top: 4px; font-size: 12px; }
+        .switch { position: relative; width: 58px; height: 32px; display: inline-block; }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider { position: absolute; inset: 0; cursor: pointer; background: #334155; border-radius: 999px; transition: 0.25s; }
+        .slider:before { content: ""; position: absolute; width: 24px; height: 24px; left: 4px; top: 4px; border-radius: 50%; background: white; transition: 0.25s; }
+        .switch input:checked + .slider { background: #0ea5e9; }
+        .switch input:checked + .slider:before { transform: translateX(26px); }
+
+        /* MODALS */
+        .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); backdrop-filter: blur(6px); z-index: 2000; justify-content: center; align-items: center; padding: 20px; }
+        .modal-content { background: var(--card-bg); color: white; padding: 30px; border-radius: 16px; width: 100%; max-width: 550px; border: 1px solid var(--border-color); max-height: 80vh; overflow-y: auto; }
+        .password-status { display: none; margin: 0 0 14px; padding: 10px 12px; border-radius: 10px; font-size: 13px; line-height: 1.4; }
+        .password-status.error { display: block; background: rgba(239, 68, 68, 0.12); border: 1px solid rgba(239, 68, 68, 0.35); color: #fecaca; }
+        .password-status.success { display: block; background: rgba(34, 197, 94, 0.12); border: 1px solid rgba(34, 197, 94, 0.35); color: #bbf7d0; }
+        
+        #statusMsg { position: fixed; bottom: 20px; right: 20px; background: #0ea5e9; color: white; padding: 12px 25px; border-radius: 8px; display: none; z-index: 1000; }
+        
+        .legal-text { font-size: 14px; color: #94a3b8; line-height: 1.6; }
+        .legal-text h4 { color: white; margin: 15px 0 5px; }
+        .analytics-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 28px; }
+        .analytics-card { background: #0f172a; border: 1px solid var(--border-color); border-radius: 12px; padding: 16px; }
+        .analytics-card span { display: block; color: #94a3b8; font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 8px; }
+        .analytics-card strong { color: white; font-size: 22px; }
+        .summary-strip { background: rgba(14,165,233,0.08); border: 1px solid rgba(14,165,233,0.25); color: #bae6fd; border-radius: 12px; padding: 14px 16px; margin-bottom: 28px; font-size: 14px; line-height: 1.5; }
+        body.light-mode .analytics-card {
+            background: #ffffff !important;
+            border-color: #e5e7eb !important;
+            box-shadow: 0 8px 20px rgba(15, 23, 42, 0.06);
+        }
+        body.light-mode .analytics-card span {
+            color: #64748b !important;
+        }
+        body.light-mode .analytics-card strong {
+            color: #111827 !important;
+        }
+        body.light-mode .summary-strip {
+            background: #eff6ff !important;
+            border-color: #bfdbfe !important;
+            color: #1e3a8a !important;
+        }
+        @media (max-width: 900px) {
+            body { height: auto; min-height: 100vh; overflow: auto; flex-direction: column; }
+            .sidebar { width: 100%; flex-direction: row; overflow-x: auto; padding: 12px 0; }
+            .logo-section { padding: 0 16px; }
+            .nav-links { flex-direction: row; min-width: max-content; }
+            .nav-links a { padding: 12px 14px; border-left: 0; }
+            .content-body { padding: 20px; }
+            .profile-flex, .input-group, .analytics-grid { grid-template-columns: 1fr; display: grid; }
+        }
+    </style>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/app_ui.css') }}">
+</head>
+<body>
+
+    <div class="sidebar">
+        <div class="logo-section">
+            <div class="logo-icon">≈</div>
+            <div style="font-size: 20px; font-weight: 700;">FinanceFlow</div>
+        </div>
+        <div class="nav-links">
+            <a href="/dashboard"><span>📊</span> Dashboard</a>
+            <a href="/accounts"><span>💳</span> Accounts</a>
+            <a href="/savings"><span>💰</span> Savings</a>
+            <a href="/goals"><span>🎯</span> Goals</a>
+            <a href="/budget"><span>📅</span> Budget</a>
+            <a href="/settings" class="active"><span>⚙️</span> Settings</a>
+            <a href="/logout" style="margin-top: 20px; opacity: 0.7;"><span>🚪</span> Logout</a>
+        </div>
+    </div>
+
+    <div class="main-content">
+        <div class="header-container">
+            <div class="header">
+                <div>
+                    <h1>Settings ⚙️</h1>
+                    <p id="settingsMotive" style="color: #94a3b8; margin: 8px 0 0 0; font-size: 13px;">Manage your profile and learn about our mission ✨</p>
+                </div>
+                <div style="display:flex; align-items:center; gap:15px;">
+                    <img id="headerAvatar" src="https://ui-avatars.com/api/?name={{ username }}&background=random" class="user-header-avatar">
+                </div>
+            </div>
+        </div>
+
+        <div class="content-body">
+            <div class="settings-card">
+                <div class="section-title">Account Settings</div>
+                <div class="profile-flex">
+                    <div class="avatar-panel">
+                        <img src="https://ui-avatars.com/api/?name={{ username }}&size=100" class="profile-img" id="displayAvatar">
+                        <div class="avatar-actions">
+                            <label for="profilePicInput" class="btn btn-secondary">Upload Photo</label>
+                            <button type="button" class="btn btn-manage" onclick="removeProfilePic()">Remove</button>
+                        </div>
+                        <input type="file" id="profilePicInput" class="hidden-file-input" accept="image/*">
+                    </div>
+                    <div class="input-group">
+                        <div class="field">
+                            <label>Full Name</label>
+                            <input type="text" id="userNameInput" value="{{ username }}">
+                        </div>
+                        <div class="field" style="justify-content: flex-end;">
+                            <button type="button" class="btn btn-update" onclick="saveSettings()">Update Profile</button>
+                        </div>
+                        <div class="field">
+                            <label>Email</label>
+                            <input type="email" id="userEmailInput" placeholder="Enter your email">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="section-title">Profile Analytics</div>
+                <div class="analytics-grid">
+                    <div class="analytics-card"><span>Financial Score</span><strong id="financialScore">0</strong></div>
+                    <div class="analytics-card"><span>Net Worth</span><strong id="analyticsNetWorth">Rs 0</strong></div>
+                    <div class="analytics-card"><span>Savings Rate</span><strong id="analyticsSavingsRate">0%</strong></div>
+                    <div class="analytics-card"><span>Goals</span><strong id="analyticsGoals">0</strong></div>
+                </div>
+                <div class="summary-strip" id="userSummary">Loading profile summary...</div>
+
+                <div class="section-title">Legal & Information</div>
+                <div class="toggle-row">
+                    <div class="toggle-copy">
+                        <span>Dark Mode</span>
+                        <small id="themeStatusText">Turn dark mode on to keep the app in dark theme.</small>
+                    </div>
+                    <label class="switch" for="darkModeToggle">
+                        <input type="checkbox" id="darkModeToggle">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+                <div class="info-row">
+                    <span>📜 Terms and Conditions</span>
+                    <a class="info-link" onclick="openModal('termsModal')">View Terms</a>
+                </div>
+                <div class="info-row">
+                    <span>🚀 About FinanceFlow Project</span>
+                    <a class="info-link" onclick="openModal('aboutModal')">Project Info</a>
+                </div>
+
+                <div style="margin-top: 30px;">
+                    <div class="section-title">Security</div>
+                    <div class="info-row" style="border:none;">
+                        <span>🛡️ Password & Access</span>
+                        <a class="info-link" onclick="openModal('passwordModal')">Change Password</a>
+                    </div>
+                </div>
+
+                <div class="danger-zone">
+                    <div style="color: #ef4444; font-weight: 700; margin-bottom: 5px;">Danger Zone</div>
+                    <p style="font-size: 13px; color: #94a3b8; margin-bottom: 15px;">Account deletion is permanent. All local data will be purged.</p>
+                    <button type="button" class="btn btn-delete" onclick="deleteAccount()">Delete My Account</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="termsModal" class="modal-overlay">
+        <div class="modal-content">
+            <h3 style="margin-bottom: 15px;">Terms and Conditions</h3>
+            <div class="legal-text">
+                <h4>1. Data Privacy</h4>
+                <p>FinanceFlow stores your financial summaries locally. We do not sell your personal transaction data to third parties.</p>
+                <h4>2. Usage</h4>
+                <p>This platform is for personal financial tracking only. Users are responsible for the accuracy of the data they input.</p>
+                <h4>3. Account Security</h4>
+                <p>You are responsible for maintaining the confidentiality of your session and local storage data.</p>
+            </div>
+            <button class="btn btn-manage" style="width:100%; margin-top:20px;" onclick="closeModal('termsModal')">I Understand</button>
+        </div>
+    </div>
+
+    <div id="aboutModal" class="modal-overlay">
+        <div class="modal-content">
+            <h3 style="margin-bottom: 15px;">About the Project</h3>
+            <div class="legal-text">
+                <p><strong>FinanceFlow</strong> is a modern wealth management dashboard designed to simplify financial clarity. Built with a focus on user experience, it allows individuals to track assets, manage budgets, and set savings goals in a centralized, secure environment.</p>
+                <h4>Our Mission</h4>
+                <p>To empower users with the tools they need to make informed financial decisions and achieve long-term fiscal stability through intuitive design and local-first data management.</p>
+            </div>
+            <button class="btn btn-manage" style="width:100%; margin-top:20px;" onclick="closeModal('aboutModal')">Close</button>
+        </div>
+    </div>
+
+    <div id="passwordModal" class="modal-overlay">
+        <div class="modal-content">
+            <h3 style="margin-bottom: 15px;">Security Update</h3>
+            <div id="passwordStatus" class="password-status"></div>
+            <div class="field" style="margin-bottom:15px;">
+                <label>Current Password</label>
+                <input type="password" id="currentPasswordInput" placeholder="Current password" autocomplete="current-password">
+            </div>
+            <div class="field" style="margin-bottom:15px;">
+                <label>New Password</label>
+                <input type="password" id="newPasswordInput" placeholder="New password" autocomplete="new-password">
+            </div>
+            <div class="field" style="margin-bottom:15px;">
+                <label>Confirm New Password</label>
+                <input type="password" id="confirmPasswordInput" placeholder="Confirm new password" autocomplete="new-password">
+            </div>
+            <button class="btn btn-update" style="width:100%;" onclick="changePassword()">Save New Password</button>
+            <button class="btn" style="width:100%; margin-top:10px; background:none; color:#94a3b8;" onclick="closeModal('passwordModal')">Cancel</button>
+        </div>
+    </div>
+
+    <div id="statusMsg">Profile Updated!</div>
+
+    <script>
+        const currentUser = "{{ username }}";
+        const storageKey = `financeflow_settings_${currentUser.toLowerCase().replace(/\s/g, '_')}`;
+        let currentProfilePic = '';
+
+        function openModal(id) { document.getElementById(id).style.display = 'flex'; }
+        function closeModal(id) {
+            document.getElementById(id).style.display = 'none';
+            if (id === 'passwordModal') {
+                resetPasswordForm();
+            }
+        }
+        function syncThemeToggle() {
+            const currentTheme = window.getCurrentTheme ? window.getCurrentTheme() : (localStorage.getItem('financeflow_theme') || 'dark');
+            const isDark = currentTheme === 'dark';
+            document.getElementById('darkModeToggle').checked = isDark;
+            document.getElementById('themeStatusText').textContent = isDark
+                ? 'Dark mode is on. Turn it off to switch every page to light theme.'
+                : 'Dark mode is off. Turn it on to switch every page to dark theme.';
+        }
+
+        function handleThemeToggle() {
+            const theme = document.getElementById('darkModeToggle').checked ? 'dark' : 'light';
+            if (window.setAppTheme) {
+                window.setAppTheme(theme);
+            } else {
+                localStorage.setItem('financeflow_theme', theme);
+            }
+            syncThemeToggle();
+        }
+
+        async function loadSettings() {
+            const savedData = await fetch('/api/settings').then(r => r.json());
+            if (savedData) {
+                if (window.financeFlowProfile) {
+                    window.financeFlowProfile.saveSettingsToCache(currentUser, savedData);
+                } else {
+                    localStorage.setItem(storageKey, JSON.stringify(savedData));
+                }
+                document.getElementById('userNameInput').value = savedData.fullName || currentUser;
+                document.getElementById('userEmailInput').value = savedData.email || "";
+                currentProfilePic = savedData.profilePic || "";
+                updateUIElements(savedData.fullName || currentUser, currentProfilePic);
+            }
+            if (!savedData) {
+                updateUIElements(currentUser, currentProfilePic);
+            }
+            syncThemeToggle();
+            loadProfileAnalytics();
+        }
+
+        async function loadProfileAnalytics() {
+            const data = await fetch('/api/profile_analytics').then(r => r.json());
+            const summary = data.summary || {};
+            document.getElementById('financialScore').textContent = data.score || 0;
+            document.getElementById('analyticsNetWorth').textContent = `Rs ${Math.round(summary.netWorth || 0).toLocaleString('en-IN')}`;
+            document.getElementById('analyticsSavingsRate').textContent = `${Math.round(summary.savingsRate || 0)}%`;
+            document.getElementById('analyticsGoals').textContent = summary.goalsTracked || 0;
+            document.getElementById('userSummary').textContent =
+                `You have Rs ${Math.round(summary.netSavings || 0).toLocaleString('en-IN')} net savings, ` +
+                `${summary.budgetsTracked || 0} budget categories, and ${summary.goalsTracked || 0} active goals. ` +
+                `Your financial score improves as savings rate, budget control, goal progress, and debt balance improve.`;
+        }
+
+        async function saveSettings() {
+            const nameValue = document.getElementById('userNameInput').value.trim();
+            const settingsData = {
+                fullName: nameValue,
+                email: document.getElementById('userEmailInput').value.trim(),
+                darkMode: document.getElementById('darkModeToggle').checked,
+                profilePic: currentProfilePic
+            };
+            const response = await fetch('/api/settings', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(settingsData)
+            });
+            const savedSettings = await response.json().catch(() => ({}));
+            if (!response.ok) return alert(savedSettings.error || "Could not save settings.");
+            const finalSettings = Object.assign({}, settingsData, savedSettings);
+            if (window.financeFlowProfile) {
+                window.financeFlowProfile.saveSettingsToCache(currentUser, finalSettings);
+            } else {
+                window.financeFlowProfileSettings = finalSettings;
+                localStorage.setItem(storageKey, JSON.stringify(finalSettings));
+            }
+            handleThemeToggle();
+            updateUIElements(finalSettings.fullName || currentUser, finalSettings.profilePic || '');
+            showToast("Profile updated!");
+        }
+
+        function updateUIElements(name, profilePic = '') {
+            const avatarUrl = profilePic || (window.financeFlowProfile
+                ? window.financeFlowProfile.getDefaultAvatar(name)
+                : `https://ui-avatars.com/api/?name=${encodeURIComponent(name)}&background=random`);
+            document.getElementById('displayAvatar').src = avatarUrl;
+            document.getElementById('headerAvatar').src = avatarUrl;
+        }
+
+        function handleProfilePicUpload(event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+            if (!file.type.startsWith('image/')) {
+                alert('Please choose an image file.');
+                event.target.value = '';
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = (loadEvent) => {
+                currentProfilePic = loadEvent.target.result;
+                updateUIElements(document.getElementById('userNameInput').value || currentUser, currentProfilePic);
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function removeProfilePic() {
+            currentProfilePic = '';
+            document.getElementById('profilePicInput').value = '';
+            updateUIElements(document.getElementById('userNameInput').value || currentUser, currentProfilePic);
+        }
+
+        function showToast(message = "Profile updated!", type = "success") {
+            const toast = document.getElementById('statusMsg');
+            toast.textContent = message;
+            toast.style.background = type === "error" ? "#ef4444" : "#0ea5e9";
+            toast.style.display = 'block';
+            setTimeout(() => { toast.style.display = 'none'; }, 2000);
+        }
+
+        function setPasswordStatus(message, type = "error") {
+            const status = document.getElementById('passwordStatus');
+            status.textContent = message;
+            status.className = `password-status ${type}`;
+        }
+
+        function resetPasswordForm() {
+            ['currentPasswordInput', 'newPasswordInput', 'confirmPasswordInput'].forEach(id => {
+                const input = document.getElementById(id);
+                if (input) input.value = '';
+            });
+            const status = document.getElementById('passwordStatus');
+            if (status) {
+                status.textContent = '';
+                status.className = 'password-status';
+            }
+        }
+
+        async function changePassword() {
+            const payload = {
+                currentPassword: document.getElementById('currentPasswordInput').value,
+                newPassword: document.getElementById('newPasswordInput').value,
+                confirmPassword: document.getElementById('confirmPasswordInput').value
+            };
+            const response = await fetch('/api/change_password', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            const result = await response.json().catch(() => ({}));
+            if (!response.ok) {
+                setPasswordStatus(result.error || "Could not update password.", "error");
+                return;
+            }
+            setPasswordStatus(result.message || "Password updated successfully.", "success");
+            showToast("Password updated successfully.");
+            setTimeout(() => closeModal('passwordModal'), 900);
+        }
+
+        async function deleteAccount() {
+            if (confirm("Permanently delete your account and database records?")) {
+                const response = await fetch('/delete_account', { method: 'POST' });
+                if (response.ok) {
+                    window.location.href = '/logout';
+                } else {
+                    alert("Could not delete account.");
+                }
+            }
+        }
+
+        window.addEventListener('storage', (event) => {
+            if (event.key === 'financeflow_theme') {
+                syncThemeToggle();
+            }
+            if (event.key && event.key.startsWith('ff_v3_trans_')) {
+                loadProfileAnalytics();
+            }
+        });
+
+        window.addEventListener('focus', loadProfileAnalytics);
+        document.addEventListener('visibilitychange', () => {
+            if (!document.hidden) loadProfileAnalytics();
+        });
+
+        document.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('darkModeToggle').addEventListener('change', handleThemeToggle);
+            document.getElementById('profilePicInput').addEventListener('change', handleProfilePicUpload);
+        });
+
+        window.onload = loadSettings;
+    </script>
+    <script src="{{ url_for('static', filename='js/app_ui.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Accounts | FinanceFlow</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="{{ url_for('static', filename='js/theme.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/profile.js') }}"></script>
+    <style>
+        :root {
+            /* Updated to Dark Teal Palette */
+            --primary-navy: #002147;
+            --sidebar-dark-teal: #0a2540;
+            --teal-accent: #0a192f; 
+            --bg-light: #f0f4f4;
+            --white: #ffffff;
+            --negative-red: #ff4d4f;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+        body { display: flex; background-color: var(--bg-light); height: 100vh; overflow: hidden; }
+
+        /* ---------- SIDEBAR ---------- */
+        .sidebar { width: 260px; background-color: var(--sidebar-dark-teal); color: white; display: flex; flex-direction: column; flex-shrink: 0; padding: 25px 0; z-index: 10; border-right: 1px solid rgba(255, 255, 255, 0.18); }
+        .logo-section { display: flex; align-items: center; padding: 0 25px 40px; gap: 12px; }
+        .logo-icon { width: 38px; height: 38px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 22px; color: var(--primary-navy); background: linear-gradient(135deg, #0ea5e9, #7928ca); }
+        .nav-links { display: flex; flex-direction: column; }
+        .nav-links a { display: flex; align-items: center; padding: 14px 25px; color: #b2cccc; text-decoration: none; font-size: 14px; font-weight: 500; transition: 0.3s; gap: 12px; border-left: 4px solid transparent; }
+        .nav-links a span { width: 22px; flex: 0 0 22px; text-align: center; }
+        .nav-links a:hover, .nav-links a.active { background: rgba(255,255,255,0.1); color: white; border-left: 4px solid var(--white); }
+
+        /* ---------- MAIN CONTENT ---------- */
+        .main-content { flex-grow: 1; overflow-y: auto; display: flex; flex-direction: column; }
+        .header-container { background-color: var(--teal-accent); padding: 20px 40px 34px; color: white; }
+        .top-nav { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; }
+        .user-profile { display: flex; align-items: center; gap: 15px; }
+        .user-avatar { width: 35px; height: 35px; border-radius: 50%; border: 2px solid white; object-fit: cover; }
+
+        .summary-banner { background: rgba(255, 255, 255, 0.15); backdrop-filter: blur(10px); padding: 25px 40px; border-radius: 15px; display: flex; justify-content: space-between; align-items: center; border: 1px solid rgba(255,255,255,0.2); }
+        .summary-item h4 { font-weight: 400; font-size: 14px; opacity: 0.9; }
+        .summary-item .value { font-size: 32px; font-weight: 700; margin-top: 5px; }
+        .negative { color: #ffa39e !important; }
+        .balance-toggle { background: rgba(255,255,255,0.14); color: white; border: 1px solid rgba(255,255,255,0.24); padding: 10px 14px; border-radius: 10px; cursor: pointer; font-weight: 700; }
+        .account-icon-pill { width: auto; min-width: 44px; height: 34px; padding: 0 8px; border-radius: 10px; background: #eef6ff; color: var(--primary-navy); flex: 0 0 auto; }
+
+        .add-btn { background: var(--white); color: var(--teal-accent); border: none; padding: 10px 20px; border-radius: 8px; font-weight: 600; cursor: pointer; transition: 0.2s; }
+        .add-btn:hover { background: #e6eeee; }
+
+        /* ---------- TABLES ---------- */
+        .accounts-layout { margin: 24px 40px 40px; display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 24px; align-items: start; }
+        .accounts-container { background: white; border-radius: 15px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); overflow-y: auto; max-height: calc(100vh - 260px); }
+        .accounts-container::-webkit-scrollbar, .list-container::-webkit-scrollbar { width: 8px; }
+        .accounts-container::-webkit-scrollbar-thumb, .list-container::-webkit-scrollbar-thumb { background: rgba(14, 165, 233, 0.42); border-radius: 999px; }
+        .account-total-card { background: white; border-radius: 15px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); padding: 22px; position: sticky; top: 24px; }
+        .account-total-card h3 { color: var(--sidebar-dark-teal); font-size: 13px; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 16px; }
+        .account-total-row { display: flex; justify-content: space-between; gap: 14px; padding: 12px 0; border-bottom: 1px solid #edf2f7; color: #475569; font-size: 13px; }
+        .account-total-row strong { color: var(--primary-navy); }
+        .account-total-row:last-child { border-bottom: 0; }
+        .account-total-main { margin-top: 14px; padding: 16px; border-radius: 12px; color: white; background: linear-gradient(135deg, #0a2540, #0a192f); }
+        .account-total-main span { display: block; font-size: 12px; color: #b2cccc; margin-bottom: 6px; }
+        .account-total-main strong { display: block; font-size: 26px; }
+        .account-section { border-bottom: 1px solid #f0f0f0; padding-bottom: 10px; }
+        .account-section.hash-highlight { outline: 2px solid #0ea5e9; outline-offset: -2px; background: #eff6ff; }
+        .section-header { background: #f4f8f8; padding: 15px 25px; display: flex; justify-content: space-between; font-weight: 700; color: var(--sidebar-dark-teal); font-size: 13px; text-transform: uppercase; letter-spacing: 0.5px; }
+        .section-header a { color: inherit; text-decoration: none; }
+        .section-header a:hover { color: #0ea5e9; }
+        .list-container { max-height: 230px; overflow-y: auto; }
+        .account-row { display: grid; grid-template-columns: minmax(0, 1.8fr) minmax(72px, 0.7fr) minmax(112px, max-content); gap: 16px; padding: 15px 25px; border-bottom: 1px solid #f9f9f9; align-items: center; }
+        .account-name-cell { min-width: 0; display: flex; align-items: center; gap: 10px; }
+        .account-name-text { min-width: 0; max-width: 100%; overflow-wrap: anywhere; word-break: normal; line-height: 1.35; }
+        .account-type-cell { min-width: 0; color: gray; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .account-row.linked-row { cursor: pointer; transition: background 0.2s ease; }
+        .account-row.linked-row:hover { background: #eff6ff; }
+        .balance-col { min-width: 112px; text-align: right; font-weight: 700; color: var(--primary-navy); white-space: nowrap; }
+        @media (max-width: 900px) {
+            body { height: auto; min-height: 100vh; overflow: auto; flex-direction: column; }
+            .sidebar { width: 100%; flex-direction: row; overflow-x: auto; padding: 12px 0; }
+            .logo-section { padding: 0 16px; }
+            .nav-links { flex-direction: row; min-width: max-content; }
+            .nav-links a { padding: 12px 14px; border-left: 0; }
+            .summary-banner { display: grid; grid-template-columns: 1fr; gap: 14px; }
+            .accounts-layout { margin: 18px 16px 32px; grid-template-columns: 1fr; }
+            .account-total-card { position: static; }
+            .account-row { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+            .account-type-cell { white-space: normal; overflow: visible; text-overflow: clip; }
+            .balance-col { min-width: 0; text-align: left; white-space: normal; }
+        }
+
+        /* MODAL */
+        #accountModal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,43,43,0.6); justify-content: center; align-items: center; z-index: 1000; }
+        .modal-content { background: white; padding: 30px; border-radius: 15px; width: 380px; box-shadow: 0 10px 30px rgba(0,0,0,0.2); }
+        input, select { width: 100%; padding: 12px; margin: 10px 0; border: 1px solid #ddd; border-radius: 8px; outline: none; }
+        input:focus { border-color: var(--teal-accent); }
+        .save-btn { width: 100%; background: var(--teal-accent); color: white; border: none; padding: 12px; border-radius: 8px; font-weight: 600; cursor: pointer; }
+
+        /* -------- FLOATING CHATBOT WIDGET -------- */
+       /* -------- FLOATING CHATBOT WIDGET (Synced with Savings Theme) -------- */
+        .assistant-toggle { 
+            position: fixed; bottom: 30px; right: 30px; width: 60px; height: 60px; 
+            border-radius: 50%; background: linear-gradient(135deg, #0ea5e9, #7928ca); 
+            color: white; border: none; font-size: 28px; cursor: pointer; 
+            box-shadow: 0 8px 24px rgba(0,0,0,0.3); z-index: 1005; 
+            display: flex; align-items: center; justify-content: center; transition: transform 0.2s, box-shadow 0.2s; 
+        }
+        .assistant-toggle:hover { transform: scale(1.08); box-shadow: 0 12px 32px rgba(0,0,0,0.4); }
+
+        #assistantWidget { 
+            position: fixed; bottom: 100px; right: 30px; width: 380px; height: 520px; 
+            background: #1a1f2e; border-radius: 20px; border: 1px solid var(--border-color); 
+            box-shadow: 0 15px 50px rgba(0,0,0,0.5); display: flex; flex-direction: column; 
+            z-index: 1005; opacity: 0; visibility: hidden; transform: scale(0.95) translateY(20px); 
+            transition: all 0.3s ease; pointer-events: none; 
+        }
+        #assistantWidget.open { opacity: 1; visibility: visible; transform: scale(1) translateY(0); pointer-events: auto; }
+
+        .assistant-header { 
+            background: linear-gradient(135deg, #7928ca, #ec4899); 
+            padding: 18px; border-radius: 20px 20px 0 0; color: white; 
+            display: flex; align-items: center; justify-content: space-between; 
+        }
+        .assistant-header h3 { font-size: 16px; font-weight: 700; margin: 0; color: white; text-transform: none; letter-spacing: normal; }
+        .assistant-close { background: none; border: none; color: white; font-size: 20px; cursor: pointer; }
+
+        #assistantChatMessages { flex: 1; overflow-y: auto; padding: 18px; background: #0f172a; display: flex; flex-direction: column; gap: 12px; }
+        .chat-bubble { padding: 12px 16px; border-radius: 14px; max-width: 85%; word-wrap: break-word; font-size: 14px; line-height: 1.4; }
+        .chat-bubble.assistant { background: #2d3748; color: white; align-self: flex-start; border: none; }
+        .chat-bubble.user { background: linear-gradient(135deg, #0ea5e9, #7928ca); color: white; align-self: flex-end; border: none; }
+
+        .assistant-input { padding: 14px; background: #1a1f2e; border-top: 1px solid var(--border-color); display: flex; gap: 10px; align-items: flex-end; }
+        #assistantInput { 
+            flex: 1; padding: 12px; background: #0f172a; border: 1px solid var(--border-color); 
+            color: white; border-radius: 10px; outline: none; font-size: 14px; resize: none; max-height: 80px; 
+        }
+        #assistantInput:focus { border-color: var(--teal-accent); }
+        .assistant-send { 
+            background: linear-gradient(135deg, #0ea5e9, #7928ca); color: white; 
+            border: none; padding: 10px 14px; border-radius: 8px; cursor: pointer; 
+            font-weight: 700; font-size: 16px; transition: 0.2s; 
+        }
+        .assistant-send:hover { transform: scale(1.05); }
+
+        :root {
+    /* Dark variables here */
+    --main-bg: #0f172a;
+    --text-main: #ffffff;
+    /* ... rest of your dark variables */
+}
+
+body.light-mode {
+    /* Light overrides here */
+    --main-bg: #f1f5f9;
+    --text-main: #1e293b;
+    /* ... rest of your light variables */
+}
+
+/* IMPORTANT: Ensure your elements use the variables, not hardcoded colors */
+body {
+    background-color: var(--main-bg);
+    color: var(--text-main);
+}
+body:not(.light-mode) .accounts-container,
+body:not(.light-mode) .account-total-card {
+    background: #1a1f2e;
+    color: #e5e7eb;
+    border: 1px solid #2d3748;
+}
+body:not(.light-mode) .section-header,
+body:not(.light-mode) .account-row {
+    background: #111827;
+    color: #e5e7eb;
+    border-color: #2d3748;
+}
+body:not(.light-mode) .balance-col,
+body:not(.light-mode) .account-total-card h3,
+body:not(.light-mode) .account-total-row strong {
+    color: #f8fafc;
+}
+body.light-mode .account-total-card,
+body.light-mode .account-total-row,
+body.light-mode .account-total-row strong,
+body.light-mode .balance-col {
+    color: #111827 !important;
+}
+    </style>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/app_ui.css') }}">
+</head>
+<body>
+
+    <div class="sidebar">
+        <div class="logo-section">
+            <div class="logo-icon">≈</div>
+            <div style="font-size: 20px; font-weight: 700;">FinanceFlow</div>
+        </div>
+        <div class="nav-links">
+            <a href="/dashboard" data-i18n="Dashboard"><span>📊</span> Dashboard</a>
+            <a href="/accounts" class="active" data-i18n="Accounts"><span>💳</span> Accounts</a>
+            <a href="/savings" data-i18n="Savings"><span>💰</span> Savings</a>
+            <a href="/goals" data-i18n="Goals"><span>🎯</span> Goals</a>
+            <a href="/budget" data-i18n="Budget"><span>📅</span> Budget</a>
+            <a href="/settings" data-i18n="Settings"><span>⚙️</span> Settings</a>
+            <a href="/logout" data-i18n="Logout" style="margin-top: 20px; opacity: 0.7;"><span>🚪</span> Logout</a>
+        </div>
+    </div>
+
+    <div class="main-content">
+        <div class="header-container">
+            <div class="top-nav">
+                <div>
+                    <h2 id="welcomeGreeting" style="margin: 0 0 5px 0;">Hello, <span>{{username}}</span>! 💳</h2>
+                    <p id="accountsMotive" style="color: #b2cccc; margin: 0; font-size: 13px;">Manage all your accounts in one place 🏦</p>
+                </div>
+                <div class="user-profile">
+                    <button class="add-btn" onclick="toggleModal()">+ Add Account</button>
+                    <button class="balance-toggle" onclick="toggleBalances()" id="balanceToggle">Hide Balance</button>
+                    <img id="userAvatar" src="https://ui-avatars.com/api/?name=User&background=random" class="user-avatar" alt="User">
+                </div>
+            </div>
+            <script>
+                const accountsMotives = [
+                    "Manage all your accounts in one place 🏦",
+                    "Your wealth at a glance! 👀",
+                    "Account tracking made simple! ✨",
+                    "Monitor your money matters! 💰",
+                    "Financial clarity starts here! 📊"
+                ];
+                document.getElementById('accountsMotive').textContent = accountsMotives[Math.floor(Math.random() * accountsMotives.length)];
+            </script>
+
+            <div class="summary-banner">
+                <div class="summary-item">
+                    <h4 data-i18n="Total Assets">Total Assets</h4>
+                    <div class="value" id="totalAssets">₹0</div>
+                </div>
+                <div class="summary-item">
+                    <h4 data-i18n="Net Worth">Net Worth</h4>
+                    <div class="value" id="netWorth">₹0</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="accounts-layout">
+            <div class="accounts-container">
+                <div id="bank-section" class="account-section">
+                    <div class="section-header"><span data-i18n="Bank Accounts">Bank Accounts</span><span data-i18n="Balance">Balance</span></div>
+                    <div class="list-container"></div>
+                </div>
+                <div id="wallet-section" class="account-section">
+                    <div class="section-header"><span>Wallets</span><span data-i18n="Balance">Balance</span></div>
+                    <div class="list-container"></div>
+                </div>
+                <div id="savings-section" class="account-section">
+                    <div class="section-header"><a href="{{ url_for('savings') }}">Savings Accounts</a><span data-i18n="Balance">Balance</span></div>
+                    <div class="list-container"></div>
+                </div>
+                <div id="credit-section" class="account-section">
+                    <div class="section-header"><span data-i18n="Credit Cards">Credit Cards</span><span data-i18n="Balance">Balance</span></div>
+                    <div class="list-container"></div>
+                </div>
+                <div id="loan-section" class="account-section">
+                    <div class="section-header"><span data-i18n="Loans & Debts">Loans & Debts</span><span data-i18n="Balance">Balance</span></div>
+                    <div class="list-container"></div>
+                </div>
+            </div>
+            <div class="account-total-card">
+                <h3>Category Totals</h3>
+                <div id="accountTotalsByType"></div>
+                <div class="account-total-main">
+                    <span>Net Worth</span>
+                    <strong id="sideNetWorth">₹0</strong>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="accountModal">
+        <div class="modal-content">
+            <h3 data-i18n="New Account">New Account</h3>
+            <input type="text" id="accName" placeholder="Account Name">
+            <select id="accType">
+                <option value="bank" data-i18n="Bank Account">Bank Account</option>
+                <option value="wallet">Wallet</option>
+                <option value="savings">Savings</option>
+                <option value="credit" data-i18n="Credit Card">Credit Card</option>
+                <option value="loan" data-i18n="Loan">Loan/Debt</option>
+            </select>
+            <input type="number" id="accBalance" placeholder="Amount (₹)">
+            <button class="save-btn" onclick="saveAccount()" data-i18n="Save">Save Account</button>
+            <button onclick="toggleModal()" style="width:100%; background:none; border:none; color:gray; margin-top:10px; cursor:pointer;" data-i18n="Cancel">Cancel</button>
+        </div>
+    </div>
+    <script>
+        // 1. Setup User-Specific Keys
+        const currentUserName = "{{ username }}";
+        window.currentUserName = currentUserName;
+        const userSlug = currentUserName.toLowerCase().replace(/\s/g, '_');
+        const settingsKey = `financeflow_settings_${userSlug}`;
+        const accountsKey = `ff_accounts_${userSlug}`; // USER SPECIFIC ACCOUNT KEY
+
+        let accounts = [];
+        let balancesVisible = true;
+
+        // 2. Profile Sync Logic
+        function syncProfile() {
+            const profileUser = currentUserName || 'User';
+            const applyName = (name) => {
+                document.getElementById('welcomeGreeting').innerText = `Hello, ${name || profileUser}!`;
+            };
+            if (window.financeFlowProfile) {
+                const savedSettings = window.financeFlowProfile.getSettings(profileUser);
+                applyName(savedSettings.fullName);
+                window.financeFlowProfile.applyAvatarToImage(document.getElementById('userAvatar'), profileUser);
+                window.financeFlowProfile.getSettingsFromDatabase(profileUser).then((settings) => {
+                    applyName(settings && settings.fullName);
+                });
+                return;
+            }
+            const savedSettings = JSON.parse(localStorage.getItem(settingsKey) || '{}');
+            applyName(savedSettings.fullName);
+        }
+
+        function toggleModal() {
+            const modal = document.getElementById('accountModal');
+            modal.style.display = modal.style.display === 'flex' ? 'none' : 'flex';
+        }
+
+        function toggleBalances() {
+            balancesVisible = !balancesVisible;
+            document.getElementById('balanceToggle').textContent = balancesVisible ? 'Hide Balance' : 'Show Balance';
+            renderAccounts();
+        }
+
+        async function loadAccounts() {
+            accounts = await fetch('/api/accounts').then(r => r.json());
+            renderAccounts();
+            focusHashSection();
+        }
+
+        function focusHashSection() {
+            if (window.location.hash !== '#savings-section') return;
+            const target = document.getElementById('savings-section');
+            const scroller = document.querySelector('.accounts-container');
+            if (!target || !scroller) return;
+            scroller.scrollTo({ top: Math.max(target.offsetTop - scroller.offsetTop, 0), behavior: 'smooth' });
+            target.classList.add('hash-highlight');
+            setTimeout(() => target.classList.remove('hash-highlight'), 1800);
+        }
+
+        function renderAccounts() {
+            document.querySelectorAll('.list-container').forEach(el => el.innerHTML = '');
+            
+            let assets = 0;
+            let debts = 0;
+            const typeTotals = { bank: 0, wallet: 0, savings: 0, credit: 0, loan: 0 };
+
+            accounts.forEach(acc => {
+                const section = document.getElementById(`${acc.type}-section`);
+                if(!section) return;
+                
+                const container = section.querySelector('.list-container');
+                const row = document.createElement('div');
+                row.className = 'account-row';
+                if (acc.type === 'savings') {
+                    row.classList.add('linked-row');
+                    row.tabIndex = 0;
+                    row.setAttribute('role', 'link');
+                    row.setAttribute('aria-label', `Open savings page for ${acc.name}`);
+                    row.addEventListener('click', () => {
+                        window.location.href = "{{ url_for('savings') }}";
+                    });
+                    row.addEventListener('keydown', (event) => {
+                        if (event.key === 'Enter' || event.key === ' ') {
+                            event.preventDefault();
+                            window.location.href = "{{ url_for('savings') }}";
+                        }
+                    });
+                }
+                
+                let icon = acc.type === 'bank' ? '🏛️' : (acc.type === 'credit' ? '💳' : '🚗');
+                let isDebt = (acc.type === 'credit' || acc.type === 'loan');
+                
+                row.innerHTML = `
+                    <div style="font-weight:600; display:flex; align-items:center; gap:10px;">
+                        <span style="font-size:18px">${icon}</span> ${acc.name}
+                    </div>
+                    <div style="color:gray; font-size:12px">${acc.type.toUpperCase()}</div>
+                    <div class="balance-col ${isDebt ? 'negative' : ''}">
+                        ${isDebt ? '-' : ''}₹${parseFloat(acc.balance).toLocaleString('en-IN')}
+                    </div>
+                `;
+                container.appendChild(row);
+
+                const amount = parseFloat(acc.balance) || 0;
+                typeTotals[acc.type] = (typeTotals[acc.type] || 0) + amount;
+                if (isDebt) debts += amount;
+                else assets += amount;
+            });
+
+            document.getElementById('totalAssets').innerText = `₹${assets.toLocaleString('en-IN')}`;
+            const net = assets - debts;
+            const netWorthEl = document.getElementById('netWorth');
+            netWorthEl.innerText = `₹${net.toLocaleString('en-IN')}`;
+            netWorthEl.className = net < 0 ? 'value negative' : 'value';
+            renderAccountTotals(typeTotals, net);
+            if (!balancesVisible) maskBalances();
+        }
+
+        function maskBalances() {
+            document.getElementById('totalAssets').innerText = '******';
+            document.getElementById('netWorth').innerText = '******';
+            document.getElementById('sideNetWorth').innerText = '******';
+            document.querySelectorAll('.balance-col').forEach(el => { el.innerText = '******'; });
+            document.querySelectorAll('.account-total-row strong').forEach(el => { el.innerText = '******'; });
+        }
+
+        function renderAccountTotals(typeTotals, net) {
+            const labels = {
+                bank: 'Bank Accounts',
+                wallet: 'Wallets',
+                savings: 'Savings Accounts',
+                credit: 'Credit Cards',
+                loan: 'Loans & Debts'
+            };
+            const target = document.getElementById('accountTotalsByType');
+            if (!target) return;
+            target.innerHTML = Object.keys(labels).map(type => `
+                <div class="account-total-row">
+                    <span>${labels[type]}</span>
+                    <strong>${type === 'credit' || type === 'loan' ? '-' : ''}â‚¹${Math.abs(typeTotals[type] || 0).toLocaleString('en-IN')}</strong>
+                </div>
+            `).join('');
+            document.getElementById('sideNetWorth').innerText = `â‚¹${net.toLocaleString('en-IN')}`;
+        }
+
+        function formatAccountMoney(value, isDebt = false) {
+            const amount = Math.abs(parseFloat(value) || 0);
+            return `${isDebt ? '-' : ''}Rs ${amount.toLocaleString('en-IN')}`;
+        }
+
+        function escapeHtml(value) {
+            const div = document.createElement('div');
+            div.textContent = value == null ? '' : String(value);
+            return div.innerHTML;
+        }
+
+        function renderAccounts() {
+            document.querySelectorAll('.list-container').forEach(el => el.innerHTML = '');
+
+            let assets = 0;
+            let debts = 0;
+            const typeTotals = { bank: 0, wallet: 0, savings: 0, credit: 0, loan: 0 };
+            const typeLabels = { bank: 'Bank', wallet: 'Cash', savings: 'Save', credit: 'Card', loan: 'Loan' };
+
+            accounts.forEach(acc => {
+                const section = document.getElementById(`${acc.type}-section`);
+                if (!section) return;
+
+                const container = section.querySelector('.list-container');
+                const row = document.createElement('div');
+                const isDebt = acc.type === 'credit' || acc.type === 'loan';
+                const rawAmount = parseFloat(acc.balance) || 0;
+                const displayAmount = Math.abs(rawAmount);
+
+                row.className = 'account-row';
+                if (acc.type === 'savings') {
+                    row.classList.add('linked-row');
+                    row.tabIndex = 0;
+                    row.setAttribute('role', 'link');
+                    row.setAttribute('aria-label', `Open savings page for ${acc.name}`);
+                    row.addEventListener('click', () => { window.location.href = "{{ url_for('savings') }}"; });
+                    row.addEventListener('keydown', (event) => {
+                        if (event.key === 'Enter' || event.key === ' ') {
+                            event.preventDefault();
+                            window.location.href = "{{ url_for('savings') }}";
+                        }
+                    });
+                }
+
+                const accountName = escapeHtml(acc.name || 'Unnamed Account');
+                const accountType = escapeHtml((acc.type || '').toUpperCase());
+                const accountTypeLabel = escapeHtml(typeLabels[acc.type] || 'Acct');
+                row.innerHTML = `
+                    <div class="account-name-cell">
+                        <span class="account-icon-pill">${accountTypeLabel}</span>
+                        <span class="account-name-text" title="${accountName}">${accountName}</span>
+                    </div>
+                    <div class="account-type-cell">${accountType}</div>
+                    <div class="balance-col ${isDebt ? 'negative' : ''}">${formatAccountMoney(displayAmount, isDebt)}</div>
+                `;
+                container.appendChild(row);
+
+                typeTotals[acc.type] = (typeTotals[acc.type] || 0) + displayAmount;
+                if (isDebt) debts += displayAmount;
+                else assets += Math.max(rawAmount, 0);
+            });
+
+            document.getElementById('totalAssets').innerText = `Rs ${assets.toLocaleString('en-IN')}`;
+            const net = assets - debts;
+            const netWorthEl = document.getElementById('netWorth');
+            netWorthEl.innerText = `Rs ${net.toLocaleString('en-IN')}`;
+            netWorthEl.className = net < 0 ? 'value negative' : 'value';
+            renderAccountTotals(typeTotals, net);
+            if (!balancesVisible) maskBalances();
+        }
+
+        function renderAccountTotals(typeTotals, net) {
+            const labels = {
+                bank: 'Bank Accounts',
+                wallet: 'Wallets',
+                savings: 'Savings Accounts',
+                credit: 'Credit Cards',
+                loan: 'Loans & Debts'
+            };
+            const target = document.getElementById('accountTotalsByType');
+            if (!target) return;
+            target.innerHTML = Object.keys(labels).map(type => {
+                const isDebt = type === 'credit' || type === 'loan';
+                return `
+                    <div class="account-total-row">
+                        <span>${labels[type]}</span>
+                        <strong>${formatAccountMoney(typeTotals[type] || 0, isDebt)}</strong>
+                    </div>
+                `;
+            }).join('');
+            document.getElementById('sideNetWorth').innerText = `Rs ${net.toLocaleString('en-IN')}`;
+        }
+
+        async function saveAccount() {
+            const name = document.getElementById('accName').value;
+            const type = document.getElementById('accType').value;
+            const balance = document.getElementById('accBalance').value;
+
+            if(!name || !balance) return alert("Please enter details");
+
+            const response = await fetch('/api/accounts', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ name, type, balance: parseFloat(balance) })
+            });
+            if (!response.ok) return alert("Could not save account.");
+            accounts = await response.json();
+            
+            renderAccounts();
+            toggleModal();
+            
+            document.getElementById('accName').value = '';
+            document.getElementById('accBalance').value = '';
+        }
+
+        // Apply global settings (currency symbol + simple translations)
+        function applyGlobalSettings(){
+            const settings = JSON.parse(localStorage.getItem(settingsKey)) || {};
+            const symbolMap = { INR: '₹', USD: '$', EUR: '€' };
+            const sym = symbolMap[settings.currency] || '₹';
+            // replace text occurrences
+            document.querySelectorAll('*').forEach(el=>{ if(el.childNodes.length===1 && el.childNodes[0].nodeType===3){ el.textContent = el.textContent.replace(/₹/g, sym); } if(el.placeholder) el.placeholder = el.placeholder.replace(/₹/g, sym); });
+            window.addEventListener('storage', (e)=>{ if(e.key && e.key.startsWith('financeflow_settings_')) applyGlobalSettings(); });
+        }
+
+        window.onload = () => {
+            syncProfile();
+            loadAccounts();
+            applyGlobalSettings();
+            const _u = currentUserName.toLowerCase().replace(/\s+/g,'_');
+            if(window.applyI18n) applyI18n(_u); else { const s=document.createElement('script'); s.src = "{{ url_for('static', filename='js/settings_i18n.js') }}"; s.onload = ()=>applyI18n(_u); document.body.appendChild(s); }
+        };
+    </script>
+
+    <!-- Floating Chatbot Widget -->
+    <button class="assistant-toggle" onclick="toggleAssistantChat()" title="Open Assistant" aria-label="Chat Assistant">💬</button>
+    <div id="assistantWidget">
+        <div class="assistant-header">
+            <h3>FinanceFlow Assistant</h3>
+            <button class="assistant-close" onclick="toggleAssistantChat()" aria-label="Close chat">✕</button>
+        </div>
+        <div id="assistantChatMessages"></div>
+        <div class="assistant-input">
+            <textarea id="assistantInput" placeholder="Ask about accounts, balance, budgets..." rows="1"></textarea>
+            <button class="assistant-send" onclick="sendAssistantMessage()">➤</button>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/assistant.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/app_ui.js') }}"></script>
+</body>
+</html>
+

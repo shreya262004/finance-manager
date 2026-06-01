@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Savings | FinanceFlow</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="{{ url_for('static', filename='js/theme.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/profile.js') }}"></script>
+    <style>
+        :root {
+            --primary-navy: #0b0f19;
+            --sidebar-dark-teal: #111827;
+            --teal-accent: #0ea5e9; 
+            --bg-dark: #fbfcff;
+            --card-bg: #1a1f2e;
+            --white: #ffffff;
+            --danger: #ef4444;
+            --border-color: #2d3748;
+            --text-muted: #94a3b8;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+        body { display: flex; background-color: var(--bg-dark); height: 100vh; overflow: hidden; color: white; }
+
+        /* ---------- SIDEBAR ---------- */
+        .sidebar { width: 260px; background-color: var(--sidebar-dark-teal); color: white; display: flex; flex-direction: column; flex-shrink: 0; padding: 25px 0; border-right: 1px solid rgba(255, 255, 255, 0.18); }
+        .logo-section { display: flex; align-items: center; padding: 0 25px 40px; gap: 12px; font-weight: 800; font-size: 20px; }
+        .logo-icon { width: 38px; height: 38px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 22px; color: var(--primary-navy); background: linear-gradient(135deg, #0ea5e9, #7928ca); }
+        .nav-links { display: flex; flex-direction: column; }
+        .nav-links a { display: flex; align-items: center; padding: 14px 25px; color: #94a3b8; text-decoration: none; font-size: 14px; font-weight: 500; transition: 0.3s; gap: 12px; border-left: 4px solid transparent; }
+        .nav-links a span { width: 22px; flex: 0 0 22px; text-align: center; }
+        .nav-links a:hover, .nav-links a.active { background: rgba(255,255,255,0.05); color: white; border-left: 4px solid var(--teal-accent); }
+
+        /* ---------- MAIN CONTENT ---------- */
+        .main-content { flex-grow: 1; overflow-y: auto; display: flex; flex-direction: column; }
+        .header-container { background: linear-gradient(135deg, #111827, #0b0f19); padding: 40px; color: white; border-bottom: 1px solid var(--border-color); }
+        .header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 30px; }
+        .header h1 { font-size: 28px; color: white; font-weight: 800; margin: 0; }
+        .profile-img { width: 46px; height: 46px; min-width: 46px; min-height: 46px; max-width: 46px; max-height: 46px; aspect-ratio: 1 / 1; border-radius: 50%; border: 2px solid #334155; object-fit: cover; display: block; flex: 0 0 46px; }
+        
+        .summary-banner { background: rgba(255, 255, 255, 0.1); backdrop-filter: blur(10px); padding: 25px; border-radius: 15px; display: flex; justify-content: space-between; align-items: center; border: 1px solid rgba(255,255,255,0.2); }
+        .summary-item h4 { font-weight: 400; font-size: 13px; opacity: 0.9; margin: 0; color: var(--text-muted); }
+        .summary-item .value { font-size: 28px; font-weight: 700; margin-top: 8px; color: white; }
+
+        .content-body { padding: 40px; flex-grow: 1; }
+
+        /* ---------- CARDS & FORMS ---------- */
+        .grid-container { display: grid; grid-template-columns: 1fr 2fr; gap: 30px; }
+        .card { background: var(--card-bg); padding: 25px; border-radius: 16px; border: 1px solid var(--border-color); box-shadow: 0 4px 20px rgba(0,0,0,0.1); }
+        .section-title { font-weight: 700; color: white; margin-bottom: 20px; font-size: 16px; text-transform: uppercase; letter-spacing: 0.5px; }
+        .page-loader { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; background: rgba(11,15,25,0.54); z-index: 3000; }
+        .page-loader.open { display: flex; }
+        .spinner { width: 42px; height: 42px; border-radius: 50%; border: 4px solid rgba(255,255,255,0.24); border-top-color: var(--teal-accent); animation: spin 0.8s linear infinite; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        input { width: 100%; padding: 12px; margin-bottom: 15px; border: 1px solid var(--border-color); border-radius: 10px; background: #0f172a; color: white; outline: none; }
+        input:focus { border-color: var(--teal-accent); }
+        .btn { width: 100%; padding: 12px; border: none; border-radius: 10px; cursor: pointer; font-weight: 700; transition: 0.2s; }
+        .btn-primary { background: var(--teal-accent); color: white; }
+        .btn-primary:hover { opacity: 0.9; transform: scale(1.02); }
+        .btn-export { background: transparent; color: white; border: 1px solid var(--border-color); text-decoration: none; display: inline-flex; align-items: center; font-size: 14px; font-weight: 600; }
+        .btn-export:hover { background: rgba(255,255,255,0.05); }
+
+        /* ---------- TABLE ---------- */
+        .savings-table-wrap { max-height: min(430px, calc(100vh - 360px)); overflow-y: auto; border: 1px solid var(--border-color); border-radius: 12px; }
+        .savings-table-wrap::-webkit-scrollbar { width: 8px; }
+        .savings-table-wrap::-webkit-scrollbar-thumb { background: rgba(14, 165, 233, 0.45); border-radius: 999px; }
+        table { width: 100%; border-collapse: collapse; }
+        thead { position: sticky; top: 0; z-index: 1; background: var(--card-bg); }
+        th { text-align: left; padding: 12px; color: var(--text-muted); font-size: 12px; text-transform: uppercase; border-bottom: 2px solid var(--border-color); }
+        td { padding: 15px 12px; border-bottom: 1px solid var(--border-color); font-size: 14px; color: white; }
+        body.light-mode .savings-table-wrap { border-color: #e5e7eb !important; background: #ffffff !important; }
+        body.light-mode thead { background: #ffffff !important; }
+        body.light-mode th { color: #475569 !important; border-color: #e2e8f0 !important; }
+        body.light-mode td { color: #111827 !important; border-color: #e2e8f0 !important; }
+        .edit-text { color: var(--teal-accent); margin-right: 10px; text-decoration: none; font-size: 13px; font-weight: 600; }
+        .delete-text { color: var(--danger); text-decoration: none; font-size: 13px; font-weight: 600; }
+
+        .toast { background: rgba(34, 197, 94, 0.2); color: #4ade80; padding: 12px; border-radius: 10px; margin-bottom: 20px; border: 1px solid #22c55e; font-size: 14px; }
+
+        /* -------- CHATBOT (MATCH BUDGET STYLE) -------- */
+        .assistant-toggle { 
+            position: fixed; bottom: 30px; right: 30px; width: 60px; height: 60px; 
+            border-radius: 50%; background: linear-gradient(135deg, #0ea5e9, #7928ca); 
+            color: white; border: none; font-size: 28px; cursor: pointer; 
+            box-shadow: 0 8px 24px rgba(0,0,0,0.3); z-index: 1005; 
+            display: flex; align-items: center; justify-content: center; transition: transform 0.2s, box-shadow 0.2s; 
+        }
+        .assistant-toggle:hover { transform: scale(1.08); box-shadow: 0 12px 32px rgba(0,0,0,0.4); }
+
+        #assistantWidget { 
+            position: fixed; bottom: 100px; right: 30px; width: 380px; height: 520px; 
+            background: #1a1f2e; border-radius: 20px; border: 1px solid var(--border-color); 
+            box-shadow: 0 15px 50px rgba(0,0,0,0.5); display: flex; flex-direction: column; 
+            z-index: 1005; opacity: 0; visibility: hidden; transform: scale(0.95) translateY(20px); 
+            transition: all 0.3s ease; pointer-events: none; 
+        }
+        #assistantWidget.open { opacity: 1; visibility: visible; transform: scale(1) translateY(0); pointer-events: auto; }
+
+        .assistant-header { 
+            background: linear-gradient(135deg, #7928ca, #ec4899); 
+            padding: 18px; border-radius: 20px 20px 0 0; color: white; 
+            display: flex; align-items: center; justify-content: space-between; 
+        }
+        .assistant-header h3 { font-size: 16px; font-weight: 700; margin: 0; color: white; }
+        .assistant-close { background: none; border: none; color: white; font-size: 20px; cursor: pointer; }
+
+        #assistantChatMessages { flex: 1; overflow-y: auto; padding: 18px; background: #0f172a; display: flex; flex-direction: column; gap: 12px; }
+        .chat-bubble { padding: 12px 16px; border-radius: 14px; max-width: 85%; font-size: 14px; }
+        .chat-bubble.assistant { background: #2d3748; color: white; align-self: flex-start; }
+        .chat-bubble.user { background: linear-gradient(135deg, #0ea5e9, #7928ca); color: white; align-self: flex-end; }
+        .assistant-input { padding: 14px; background: #1a1f2e; border-top: 1px solid var(--border-color); display: flex; gap: 10px; }
+        #assistantInput { flex: 1; padding: 12px; background: #0f172a; border: 1px solid var(--border-color); color: white; border-radius: 10px; outline: none; resize: none; }
+        .assistant-send { background: linear-gradient(135deg, #0ea5e9, #7928ca); color: white; border: none; padding: 10px 14px; border-radius: 8px; cursor: pointer; font-weight: 700; font-size: 16px; transition: 0.2s; }
+        .assistant-send:hover { transform: scale(1.05); }
+        :root {
+    /* Dark variables here */
+    --main-bg: #0f172a;
+    --text-main: #ffffff;
+    /* ... rest of your dark variables */
+}
+
+body.light-mode {
+    /* Light overrides here */
+    --main-bg: #f1f5f9;
+    --text-main: #1e293b;
+    /* ... rest of your light variables */
+}
+
+/* IMPORTANT: Ensure your elements use the variables, not hardcoded colors */
+body {
+    background-color: var(--main-bg);
+    color: var(--text-main);
+}
+    </style>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/app_ui.css') }}">
+</head>
+<body>
+
+    <div class="sidebar">
+        <div class="logo-section">
+            <div class="logo-icon">≈</div>
+            <div style="font-size: 20px; font-weight: 700;" data-i18n="Profile">FinanceFlow</div>
+        </div>
+        <div class="nav-links">
+            <a href="{{ url_for('dashboard') }}" data-i18n="Dashboard"><span>📊</span> Dashboard</a>
+            <a href="{{ url_for('accounts') }}" data-i18n="Accounts"><span>💳</span> Accounts</a>
+            <a href="{{ url_for('savings') }}" class="active" data-i18n="Savings"><span>💰</span> Savings</a>
+            <a href="{{ url_for('goals') }}" data-i18n="Goals"><span>🎯</span> Goals</a>
+            <a href="{{ url_for('budget') }}" data-i18n="Budget"><span>📅</span> Budget</a>
+            <a href="{{ url_for('settings') }}" data-i18n="Settings"><span>⚙️</span> Settings</a>
+            <a href="{{ url_for('logout') }}" data-i18n="Logout" style="margin-top: 20px; opacity: 0.7;"><span>🚪</span> Logout</a>
+        </div>
+    </div>
+
+    <div class="main-content">
+        <div class="header-container">
+            <div class="header">
+                <div>
+                    <h1 data-i18n="Savings">Savings 💰</h1>
+                    <p id="savingsQuote" style="color: #94a3b8; margin: 8px 0 0 0; font-size: 13px;" data-i18n="savingsQuote">Do not save what is left after spending, but spend what is left after saving. ✨</p>
+                </div>
+                <div style="display:flex; align-items:center; gap:15px;">
+                    <img id="headerAvatar" src="https://ui-avatars.com/api/?name={{ username }}&background=random" class="profile-img" alt="Profile">
+                </div>
+            </div>
+            <div class="summary-banner">
+                <div class="summary-item">
+                    <h4 data-i18n="Total Savings Balance">Total Savings Balance</h4>
+                    <div class="value">₹ {{ total_savings }}</div>
+                </div>
+                <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+                    <a href="/export_savings" class="btn btn-export" style="width: auto; padding: 10px 20px;" data-i18n="Export Report">📄 Export Report</a>
+                </div>
+            </div>
+        </div>
+        <script>
+            const quotes = [
+                "Do not save what is left after spending, but spend what is left after saving. ✨",
+                "A penny saved is a penny earned. 💰",
+                "The safe way to double your money is to fold it over once and put it in your pocket. 🚀",
+                "Small amounts saved daily lead to big dreams realized. 💡",
+                "Saving is the gap between your ego and your income. 📋"
+            ];
+            document.getElementById('savingsQuote').textContent = quotes[Math.floor(Math.random() * quotes.length)];
+        </script>
+
+        <div class="content-body">
+            {% with messages = get_flashed_messages() %}
+                {% for msg in messages %}
+                    <div class="toast">✅ {{ msg }}</div>
+                {% endfor %}
+            {% endwith %}
+
+            <div class="grid-container">
+                <div class="card">
+                    <div class="section-title" data-i18n="Add New Saving">{% if edit_record %}Edit Saving{% else %}Add New Saving{% endif %}</div>
+                    {% if edit_record %}
+                    <form action="/edit_savings/{{ edit_record.id }}" method="POST">
+                        <label style="font-size: 12px; font-weight: 600; color: #94a3b8; display: block; margin-bottom: 5px;">Amount (₹)</label>
+                        <input type="number" name="amount" value="{{ edit_record.amount }}" required>
+                        <label style="font-size: 12px; font-weight: 600; color: #94a3b8; display: block; margin-bottom: 5px;">Description / Goal Name</label>
+                        <input type="text" name="description" value="{{ edit_record.description }}" required>
+                        <button type="submit" class="btn btn-primary">Update Amount</button>
+                        <a href="/savings" style="display:block; text-align:center; margin-top:10px; color:#94a3b8;">Cancel</a>
+                    </form>
+                    {% else %}
+                    <form action="/add_savings" method="POST">
+                        <label style="font-size: 12px; font-weight: 600; color: #94a3b8; display: block; margin-bottom: 5px;" data-i18n="Amount (₹)">Amount (₹)</label>
+                        <input type="number" name="amount" placeholder="e.g. 5000" required>
+                        <label style="font-size: 12px; font-weight: 600; color: #94a3b8; display: block; margin-bottom: 5px;" data-i18n="Description">Description / Goal Name</label>
+                        <p style="font-size: 10px; color: var(--teal-accent); margin-bottom: 8px;" data-i18n="Use same name as Goal to link them">Use same name as Goal to link them!</p>
+                        <input type="text" name="description" placeholder="e.g. Emergency Fund" required>
+                        <button type="submit" class="btn btn-primary" data-i18n="Save">Save Amount</button>
+                    </form>
+                    {% endif %}
+                </div>
+
+                <div class="card">
+                    <div class="section-title" data-i18n="Recent Savings Records">Recent Savings Records</div>
+                    <div class="savings-table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th data-i18n="Description">Description</th>
+                                <th data-i18n="Date">Date</th>
+                                <th data-i18n="Amount">Amount</th>
+                                <th data-i18n="Actions">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="savingsTableBody">
+                            {% for s in savings %}
+                            <tr data-desc="{{ s.description }}" data-amount="{{ s.amount }}">
+                                <td style="font-weight: 600;">{{ s.description }}</td>
+                                <td style="color: var(--text-muted);">{{ s.date }}</td>
+                                <td style="font-weight: 700; color: var(--teal-accent);">₹ {{ s.amount }}</td>
+                                <td>
+                                    <a href="/edit_savings/{{ s.id }}" class="edit-text" data-i18n="Edit">Edit</a>
+                                    <a href="{{ url_for('delete_savings', id=s.id) }}" class="delete-text" onclick="return confirm('Are you sure?')" data-i18n="Delete">Delete</a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="page-loader" id="pageLoader"><div class="spinner"></div></div>
+
+    <button class="assistant-toggle" onclick="toggleAssistantChat()">💬</button>
+    <div id="assistantWidget">
+        <div class="assistant-header">
+            <h3>FinanceFlow Assistant</h3>
+            <button class="assistant-close" onclick="toggleAssistantChat()">✕</button>
+        </div>
+        <div id="assistantChatMessages"></div>
+        <div class="assistant-input">
+            <textarea id="assistantInput" placeholder="Ask about balance, expenses, budgets..." rows="1"></textarea>
+            <button class="assistant-send" onclick="sendAssistantMessage()">➤</button>
+        </div>
+    </div>
+
+    <script>
+        const currentUserName = "{{ username }}";
+        const globalStorageKey = `financeflow_settings_${currentUserName.toLowerCase().replace(/\s/g, '_')}`;
+
+        async function syncGlobalProfile() {
+            setLoading(true);
+            try {
+                const savedData = await fetch('/api/settings').then(r => r.json());
+                if (savedData) {
+                    const avatars = document.querySelectorAll('.profile-img');
+                    const newAvatarUrl = savedData.profilePic || (window.financeFlowProfile
+                        ? window.financeFlowProfile.getDefaultAvatar(savedData.fullName || currentUserName)
+                        : `https://ui-avatars.com/api/?name=${encodeURIComponent(savedData.fullName || currentUserName)}&background=random`);
+                    avatars.forEach(img => img.src = newAvatarUrl);
+                }
+            } finally {
+                setLoading(false);
+            }
+        }
+
+        function setLoading(isLoading) {
+            document.getElementById('pageLoader').classList.toggle('open', isLoading);
+        }
+
+        window.onload = syncGlobalProfile;
+    </script>
+    <script src="{{ url_for('static', filename='js/assistant.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/app_ui.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Assistant | FinanceFlow</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="/static/js/theme.js"></script>
+    <script src="{{ url_for('static', filename='js/profile.js') }}"></script>
+    <style>
+        :root {
+            /* Dark Mode - Default */
+            --primary-navy: #0a192f;
+            --sidebar-blue: #112240;
+            --teal-accent: #64ffda;
+            --purple-glow: #7928ca;
+            --pink-accent: #ff0080;
+            --bg-light: #f0f4f8;
+            --text-dark: #0f172a;
+            --white: #ffffff;
+            --danger: #ff4d6d;
+            --success: #00f5d4;
+            --card-shadow: 0 10px 30px rgba(2, 12, 27, 0.1); 
+        }
+
+        /* Light Mode Overrides */
+        body.light-mode {
+            --primary-navy: #f8fafc;
+            --sidebar-blue: #ffffff;
+            --teal-accent: #0284c7;
+            --purple-glow: #6b21a8;
+            --pink-accent: #ec4899;
+            --bg-light: #f8fafc;
+            --text-dark: #1e293b;
+            --white: #0f172a;
+            --danger: #dc2626;
+            --success: #10b981;
+            --card-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+        body { display: flex; min-height: 100vh; background: var(--bg-light); transition: background 0.3s ease, color 0.3s ease; }
+        .sidebar { width: 260px; background: var(--sidebar-blue); color: white; padding: 25px 0; display: flex; flex-direction: column; flex-shrink: 0; z-index: 10; border-right: 1px solid rgba(255, 255, 255, 0.18); }
+        .logo-section { display: flex; align-items: center; gap: 12px; padding: 0 25px 40px; }
+        .logo-icon { width: 38px; height: 38px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 22px; color: var(--primary-navy); background: linear-gradient(135deg, var(--teal-accent), var(--purple-glow)); }
+        .nav-links { display: flex; flex-direction: column; }
+        .nav-links a { display: flex; align-items: center; gap: 12px; padding: 14px 25px; text-decoration: none; color: #94a3b8; font-size: 14px; font-weight: 500; transition: 0.3s; border-left: 4px solid transparent; }
+        .nav-links a span { width: 22px; flex: 0 0 22px; text-align: center; }
+        .nav-links a.active, .nav-links a:hover { background: rgba(100, 255, 218, 0.08); color: var(--teal-accent); border-left: 4px solid var(--teal-accent); }
+        .main-content { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+        .header { background: linear-gradient(135deg, var(--sidebar-blue), var(--primary-navy)); padding: 30px 40px; color: white; display: flex; justify-content: space-between; align-items: center; }
+        .header h1 { font-size: 28px; letter-spacing: 0.02em; }
+        .header-avatar { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; border: 2px solid rgba(255,255,255,0.28); }
+        .assistant-panel { flex: 1; display: flex; flex-direction: column; padding: 30px 40px; gap: 20px; overflow: hidden; }
+        .assistant-intro { background: white; padding: 24px; border-radius: 24px; box-shadow: var(--card-shadow); }
+        .assistant-intro h2 { margin-bottom: 12px; color: var(--primary-navy); }
+        .assistant-card { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 16px; margin-top: 16px; }
+        .assistant-card div { background: #f8fcff; border: 1px solid #e6f6f9; border-radius: 18px; padding: 18px; color: var(--text-dark); }
+        .chat-wrapper { flex: 1; display: flex; flex-direction: column; background: white; border-radius: 30px; box-shadow: var(--card-shadow); overflow: hidden; }
+        .chat-header { padding: 22px 26px; border-bottom: 1px solid #eef4f8; display: flex; justify-content: space-between; align-items: center; }
+        .chat-header h3 { font-size: 18px; color: var(--primary-white); }
+        .chat-messages { flex: 1; padding: 22px 26px; overflow-y: auto; background: #f8fafd; }
+        .message { max-width: 80%; margin-bottom: 16px; padding: 16px 18px; border-radius: 20px; line-height: 1.55; }
+        .message.user { background: linear-gradient(135deg, #d9f7ff, #f0f9ff); align-self: flex-end; color: var(--text-dark); }
+        .message.assistant { background: linear-gradient(135deg, #eef8ff, #e8f3ff); color: var(--text-dark); }
+        .chat-input { display: flex; gap: 12px; padding: 20px 26px; border-top: 1px solid #eef4f8; background: white; }
+        .chat-input textarea { flex: 1; min-height: 58px; padding: 16px 18px; border: 1px solid #dce7ed; border-radius: 16px; resize: none; font-family: inherit; font-size: 15px; }
+        .chat-input button { background: var(--teal-accent); border: none; color: var(--primary-navy); padding: 0 24px; border-radius: 16px; cursor: pointer; font-weight: 700; transition: 0.2s; }
+        .chat-input button:hover { transform: translateY(-1px); }
+        .quick-actions { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 12px; }
+        .quick-actions button { background: #f5fbff; border: 1px solid #d7eff8; border-radius: 14px; padding: 14px 16px; cursor: pointer; transition: 0.2s; color: var(--primary-navy); text-align: left; }
+        .quick-actions button:hover { background: #e9f7ff; }
+        .chat-footer { display: flex; justify-content: space-between; align-items: center; color: #6b7d94; font-size: 13px; }
+    </style>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/app_ui.css') }}">
+</head>
+<body>
+    <div class="sidebar">
+        <div class="logo-section">
+            <div class="logo-icon">≈</div>
+            <div style="font-size: 18px; font-weight: 800;">FinanceFlow</div>
+        </div>
+        <div class="nav-links">
+            <a href="{{ url_for('dashboard') }}"><span>📊</span> Dashboard</a>
+            <a href="{{ url_for('accounts') }}"><span>💳</span> Accounts</a>
+            <a href="{{ url_for('savings') }}"><span>💰</span> Savings</a>
+            <a href="{{ url_for('goals') }}"><span>🎯</span> Goals</a>
+            <a href="{{ url_for('budget') }}"><span>📅</span> Budget</a>
+            <a href="{{ url_for('settings') }}"><span>⚙️</span> Settings</a>
+
+            <a href="{{ url_for('logout') }}" style="margin-top: 20px; opacity: 0.7;"><span>🚪</span> Logout</a>
+        </div></div>
+    <div class="main-content">
+        <header class="header">
+            <div>
+                <h1>Smart Finance Assistant</h1>
+                <p style="opacity: .85; max-width: 540px;">Ask questions about your spending, savings, budgets, and get instant guidance without any external API.</p>
+            </div>
+            <div style="display:flex; align-items:center; gap:14px;">
+                <img id="headerAvatar" class="header-avatar" src="" alt="Profile">
+                <div id="assistantProfileGreeting" style="background: rgba(117, 38, 38, 0.08); padding: 14px 18px; border-radius: 20px;">Hi, {{ username }}</div>
+            </div>
+        </header>
+        <section class="assistant-panel">
+            <div class="assistant-intro">
+                <h2>How can I help today?</h2>
+                <p>Use the chat below for budgeting tips, spending insights, savings ideas, or help using your FinanceFlow dashboard.</p>
+                <div class="assistant-card">
+                    <div><strong>Try asking:</strong><br>What is my current balance?</div>
+                    <div><strong>Try asking:</strong><br>How much did I spend this month?</div>
+                    <div><strong>Try asking:</strong><br>Suggest a saving tip.</div>
+                </div></div>
+            <div class="chat-wrapper">
+                <div class="chat-header">
+                    <div>
+                        <h3>Assistant</h3>
+                        <p style="font-size:13px; color:#8a9bb4;">Your local finance helper. No external request needed.</p>
+                    </div>
+                    <div id="assistantStatus">Ready to assist</div>
+                </div>
+                <div class="chat-messages" id="chatMessages"></div>
+                <div class="chat-input">
+                    <textarea id="userInput" placeholder="Type a question..." onkeydown="if(event.key === 'Enter' && !event.shiftKey){ event.preventDefault(); sendMessage(); }"></textarea>
+                    <button onclick="sendMessage()">Send</button>
+                </div>
+                <div class="chat-footer">
+                    <span>Tips: use budget, expense, income, savings, goals</span>
+                    <span id="chatTip">Try: "What should I save for this month?"</span>
+                </div></div>
+            <div class="quick-actions">
+                <button onclick="fillQuick('What is my current balance?')">Current balance</button>
+                <button onclick="fillQuick('How much did I spend today?')">Spend today</button>
+                <button onclick="fillQuick('Give me a saving idea')">Saving idea</button>
+                <button onclick="fillQuick('How can I lower expenses?')">Lower expenses</button>
+            </div>
+        </section></div>
+    <script>
+        const username = "{{ username }}";
+        window.currentUserName = username;
+        const userSlug = username.toLowerCase().replace(/\s+/g, '_');
+        const keys = {
+            totals: `ff_v3_totals_${userSlug}`,
+            trans: `ff_v3_trans_${userSlug}`,
+            budget: `ff_budget_${userSlug}`,
+            savings: `ff_savings_${userSlug}`,
+            goals: `ff_goals_${userSlug}`,
+            legacyGoals: `financeflow_goals_${userSlug}`};
+        const messagesEl = document.getElementById('chatMessages');
+        const userInput = document.getElementById('userInput');
+        let displayName = username;
+        let assistantDbData = null;
+
+        async function loadAssistantData() {
+            try {
+                const response = await fetch('/api/dashboard_data');
+                if (response.ok) {
+                    assistantDbData = await response.json();
+                    localStorage.setItem(keys.totals, JSON.stringify(assistantDbData.totals || { income: 0, expense: 0 }));
+                    localStorage.setItem(keys.trans, JSON.stringify(assistantDbData.transactions || []));
+                    localStorage.setItem(keys.budget, JSON.stringify(assistantDbData.budget || []));
+                    localStorage.setItem(keys.savings, JSON.stringify(assistantDbData.savings || []));
+                    localStorage.setItem(keys.goals, JSON.stringify(assistantDbData.goals || []));
+                }
+            } catch (error) {
+                assistantDbData = null;
+            }
+        }
+
+        function applyProfileName(name) {
+            displayName = name || username;
+            document.getElementById('assistantProfileGreeting').textContent = `Hi, ${displayName}`;
+        }
+        async function syncAssistantProfile() {
+            if (!window.financeFlowProfile) return;
+            const cached = window.financeFlowProfile.getSettings(username);
+            applyProfileName(cached.fullName);
+            window.financeFlowProfile.applyAvatarToImage(document.getElementById('headerAvatar'), username);
+            const settings = await window.financeFlowProfile.getSettingsFromDatabase(username);
+            applyProfileName(settings && settings.fullName);
+        }
+        async function sendMessage() {
+            const text = userInput.value.trim();
+            if (!text) return;
+            addMessage('user', text);
+            userInput.value = '';
+            await loadAssistantData();
+            setTimeout(() => addMessage('assistant', getAnswer(text)), 300);}
+        function addMessage(role, text) {
+            const div = document.createElement('div');
+            div.className = `message ${role}`;
+            div.innerText = text;
+            messagesEl.appendChild(div);
+            messagesEl.scrollTop = messagesEl.scrollHeight;}
+        function fillQuick(text) {
+            userInput.value = text;
+            userInput.focus();}
+        function getStoredTotals() {
+            if (assistantDbData) return assistantDbData.totals || { income: 0, expense: 0 };
+            return JSON.parse(localStorage.getItem(keys.totals)) || { income: 0, expense: 0 };}
+        function getStoredTransactions() {
+            if (assistantDbData) return assistantDbData.transactions || [];
+            return JSON.parse(localStorage.getItem(keys.trans)) || [];}
+        function getStoredBudget() {
+            if (assistantDbData) return assistantDbData.budget || [];
+            return JSON.parse(localStorage.getItem(keys.budget)) || [];}
+        function getStoredSavings() {
+            if (assistantDbData) return assistantDbData.savings || [];
+            return JSON.parse(localStorage.getItem(keys.savings)) || [];}
+        function getStoredGoals() {
+            if (assistantDbData) return assistantDbData.goals || [];
+            const goals = JSON.parse(localStorage.getItem(keys.goals)) || [];
+            if (goals.length) return goals;
+            return JSON.parse(localStorage.getItem(keys.legacyGoals)) || [];}
+        function getAnswer(text) {
+            const lower = text.toLowerCase();
+            const totals = getStoredTotals();
+            const transactions = getStoredTransactions();
+            const budget = getStoredBudget();
+            const savings = getStoredSavings();
+            const goals = getStoredGoals();
+            const balance = totals.income - totals.expense;
+            if (/hello|hi|hey|good morning|good evening/.test(lower)) {
+                return `Hello ${displayName}! I can help with spending, saving, budgets, and financial guidance.`;}
+            if (/balance|net worth|assets/.test(lower)) {
+                return `Your current net balance is ₹${balance.toLocaleString()}. Income is ₹${totals.income.toLocaleString()}, expenses are ₹${totals.expense.toLocaleString()}.`;}
+            if (/income/.test(lower) && /expense/.test(lower)) {
+                return `Income: ₹${totals.income.toLocaleString()}, Expenses: ₹${totals.expense.toLocaleString()}. Net savings: ₹${balance.toLocaleString()}.`;}
+            if (/expense|spend|spending/.test(lower)) {
+                if (transactions.length === 0) {
+                    return 'You have no recorded transactions yet. Add your first expense to start tracking your spending.';}
+                const totalExpense = totals.expense;
+                return `Your current total expenses are ₹${totalExpense.toLocaleString()}. Try reviewing categories or setting a budget limit.`;}
+            if (/savings|save/.test(lower)) {
+                const totalSavings = savings.reduce((sum, item) => sum + (parseFloat(item.amount) || 0), 0);
+                if (totalSavings > 0) {
+                    return `You have ₹${totalSavings.toLocaleString()} saved across ${savings.length} goals. Keep contributing regularly to reach your targets.`;}
+                return 'No savings goals found yet. Try adding a goal and saving a small amount every month.';}
+            if (/budget/.test(lower)) {
+                if (budget.length === 0) {
+                    return 'You do not have any budget categories configured yet. Add categories to keep your spending in check.';
+                }
+                const over = budget.filter(cat => {
+                    const spent = getStoredTransactions().filter(t => t.type === 'expense' && t.category === cat.name).reduce((sum, item) => sum + item.amount, 0);
+                    return spent >= cat.limit;});
+                if (over.length > 0) {
+                    return `Your budget is complete or exceeded for ${over.map(cat => cat.name).join(', ')}. Consider reducing spending in those categories.`;
+                }
+                return `You have ${budget.length} budget categories set. Keep tracking your expenses to stay within limits.`;}
+            if (/goal/.test(lower)) {
+                if (goals.length === 0) {
+                    return 'You do not have any goals yet. Start by setting a target and timeline for your next saving objective.';
+                }
+                const completed = goals.filter(goal => {
+                    const target = parseFloat(goal.target) || 0;
+                    return target > 0 && (parseFloat(goal.current) || 0) >= target;
+                }).length;
+                return `You have ${goals.length} goals: ${completed} completed, ${goals.length - completed} in progress.`;}
+            if (/report|export/.test(lower)) {
+                return 'Use the export feature on the dashboard to download a CSV overview of your finances.';}
+            if (/help|what can you do|assistant/.test(lower)) {
+                return 'I can answer questions about your balance, spending, budgets, savings, and goals using the data stored in your browser.';}
+            if (/how|what|why/.test(lower)) {
+                return 'Try asking about your current balance, monthly spending, or budget category performance.';}
+            return 'I am still learning. Try asking about balance, budget, savings, or expenses, and I will give you guidance based on your stored finance data.';
+        }
+        window.onload = function() {
+            Promise.all([syncAssistantProfile(), loadAssistantData()]).finally(() => {
+                addMessage('assistant', `Hi ${displayName}! Ask me about your finance status, budgets, or savings.`);
+            });
+        };
+    </script>
+    <script src="{{ url_for('static', filename='js/app_ui.js') }}"></script>
+</body>
+</html>
+
